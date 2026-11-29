@@ -22,6 +22,7 @@ from app.resilience.rate_limiter import HierarchicalQuotaManager
 from app.resilience.sla_tiers import TieredQuotaManager
 from app.retrieval.cross_encoder_reranker import CrossEncoderAttentionReranker
 from app.retrieval.hierarchical_retriever import HierarchicalParentRetriever
+from app.retrieval.hyde_retriever import HyDEQueryBridgeRetriever
 from app.retrieval.knowledge_graph import KnowledgeGraphIndex
 from app.retrieval.query_planner import (
     AdaptiveQueryDecomposer,
@@ -72,6 +73,11 @@ token_cost_ledger = TokenCostLedger()
 
 query_execution_planner = SubQuestionExecutionPlanner(
     decomposer=AdaptiveQueryDecomposer(max_sub_queries=4)
+)
+
+
+hyde_retriever = HyDEQueryBridgeRetriever(
+    embedding_dim=32, num_hypotheticals=3, hyde_weight=0.75
 )
 
 app = FastAPI(
@@ -1048,4 +1054,47 @@ async def get_hierarchical_retrieval_telemetry() -> dict[str, Any]:
     return {
         "status": "operational",
         "hierarchical_retrieval": hierarchical_retriever.stats(),
+    }
+
+
+### --- Phase 47: HyDE (Hypothetical Document Embeddings) & Query-to-Document Bridge Retrieval ---
+
+
+@app.post("/v1/retrieve/hyde/ingest", tags=["HyDE"])
+async def ingest_hyde_documents(payload: dict):
+    """Index document chunks into the HyDE query-to-document bridge retriever."""
+    documents = payload.get("documents", [])
+    if not isinstance(documents, list):
+        return {"indexed": 0}
+    indexed = hyde_retriever.index_batch(documents)
+    return {
+        "status": "indexed",
+        "indexed": indexed,
+        "total_chunks": hyde_retriever.stats()["indexed_chunks"],
+    }
+
+
+@app.post("/v1/retrieve/hyde", tags=["HyDE"])
+async def retrieve_with_hyde_bridge(payload: dict):
+    """Synthesize hypothetical answer passages and retrieve corpus chunks via centroid bridge embedding."""
+    query = str(payload.get("query", "")).strip()
+    top_k = int(payload.get("top_k", 3))
+    num_hypotheticals = payload.get("num_hypotheticals")
+    hyde_weight = payload.get("hyde_weight")
+    return await hyde_retriever.retrieve(
+        query=query,
+        top_k=top_k,
+        num_hypotheticals=int(num_hypotheticals)
+        if num_hypotheticals is not None
+        else None,
+        hyde_weight=float(hyde_weight) if hyde_weight is not None else None,
+    )
+
+
+@app.get("/v1/retrieval/hyde/telemetry", tags=["HyDE"])
+async def get_hyde_retrieval_telemetry():
+    """Return HyDE hypothetical passage synthesis counts, bridge uplift, and latency telemetry."""
+    return {
+        "status": "operational",
+        "hyde": hyde_retriever.stats(),
     }
