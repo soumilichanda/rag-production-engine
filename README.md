@@ -398,3 +398,11 @@ Automated evaluation framework calculating claim-level lexical and semantic cita
 - **Two-Tier Structural Index (`app/retrieval/hierarchical_retriever.py`):** Partitions documents into broad parent structural sections (`parent_max_tokens=420`) and overlapping fine-grained child search chunks (`child_max_tokens=96`).
 - **Small-to-Big Expansion & Corroboration Scoring:** Matches high-precision child chunks at query time, deduplicates parent section IDs, applies sibling corroboration boosts, and returns full surrounding parent context with expansion ratio telemetry.
 - **Gateway Endpoints:** `POST /v1/retrieve/hierarchical` and `GET /v1/retrieval/hierarchical/telemetry`.
+
+---
+
+## 🌉 Phase 47: HyDE (Hypothetical Document Embeddings) & Query-to-Document Bridge Retrieval
+
+- **Hypothetical Passage Synthesizer (`app/retrieval/hyde_retriever.py`):** Implemented `HyDEQueryBridgeRetriever` to expand brief or interrogative queries into $M$ domain-anchored declarative answer passages, bridging lexical and geometric gaps between questions and corpus documents.
+- **Centroid Bridge Vector Scoring:** Computes an L2-normalized centroid across synthesized hypothetical embeddings blended with the raw query vector (`hyde_weight=0.75`), tracking vocabulary bridge uplift and latency telemetry.
+- **Gateway & Telemetry Endpoints (`app/main.py`):** Mounted `POST /v1/retrieve/hyde/ingest`, `POST /v1/retrieve/hyde`, and `GET /v1/retrieval/hyde/telemetry` for end-to-end HyDE indexing, retrieval, and bridge uplift diagnostics.

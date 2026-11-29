@@ -1273,6 +1273,110 @@
           }
         }
       }
+    },
+    "/v1/retrieve/hyde/ingest": {
+      "post": {
+        "tags": [
+          "HyDE"
+        ],
+        "summary": "Ingest Hyde Documents",
+        "description": "Index document chunks into the HyDE query-to-document bridge retriever.",
+        "operationId": "ingest_hyde_documents_v1_retrieve_hyde_ingest_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/retrieve/hyde": {
+      "post": {
+        "tags": [
+          "HyDE"
+        ],
+        "summary": "Retrieve With Hyde Bridge",
+        "description": "Synthesize hypothetical answer passages and retrieve corpus chunks via centroid bridge embedding.",
+        "operationId": "retrieve_with_hyde_bridge_v1_retrieve_hyde_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/retrieval/hyde/telemetry": {
+      "get": {
+        "tags": [
+          "HyDE"
+        ],
+        "summary": "Get Hyde Retrieval Telemetry",
+        "description": "Return HyDE hypothetical passage synthesis counts, bridge uplift, and latency telemetry.",
+        "operationId": "get_hyde_retrieval_telemetry_v1_retrieval_hyde_telemetry_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
