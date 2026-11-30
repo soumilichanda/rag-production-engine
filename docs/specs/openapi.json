@@ -1377,6 +1377,68 @@
           }
         }
       }
+    },
+    "/v1/rerank/mmr": {
+      "post": {
+        "tags": [
+          "MMR"
+        ],
+        "summary": "Rerank With Mmr Diversity",
+        "description": "Rerank candidate chunks using Maximal Marginal Relevance (MMR) to suppress redundancy.",
+        "operationId": "rerank_with_mmr_diversity_v1_rerank_mmr_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rerank/mmr/telemetry": {
+      "get": {
+        "tags": [
+          "MMR"
+        ],
+        "summary": "Get Mmr Reranker Telemetry",
+        "description": "Return MMR diversity reranking request counts, diversity gains, and suppressed redundancy telemetry.",
+        "operationId": "get_mmr_reranker_telemetry_v1_rerank_mmr_telemetry_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {

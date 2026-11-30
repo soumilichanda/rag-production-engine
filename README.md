@@ -406,3 +406,11 @@ Automated evaluation framework calculating claim-level lexical and semantic cita
 - **Hypothetical Passage Synthesizer (`app/retrieval/hyde_retriever.py`):** Implemented `HyDEQueryBridgeRetriever` to expand brief or interrogative queries into $M$ domain-anchored declarative answer passages, bridging lexical and geometric gaps between questions and corpus documents.
 - **Centroid Bridge Vector Scoring:** Computes an L2-normalized centroid across synthesized hypothetical embeddings blended with the raw query vector (`hyde_weight=0.75`), tracking vocabulary bridge uplift and latency telemetry.
 - **Gateway & Telemetry Endpoints (`app/main.py`):** Mounted `POST /v1/retrieve/hyde/ingest`, `POST /v1/retrieve/hyde`, and `GET /v1/retrieval/hyde/telemetry` for end-to-end HyDE indexing, retrieval, and bridge uplift diagnostics.
+
+---
+
+## 🎯 Phase 48: Maximal Marginal Relevance (MMR) Diversity Reranking & Context Redundancy Suppression
+
+- **MMR Diversity Reranker (`app/retrieval/mmr_reranker.py`):** Implemented `MMRDiversityReranker` optimizing $\text{MMR}(d_i) = \lambda \cdot \text{Sim}(d_i, q) - (1 - \lambda) \cdot \max_{d_j \in S} \text{Sim}(d_i, d_j)$ across L2-normalized candidate embeddings to penalize near-duplicate chunks and maximize distinct subtopic coverage.
+- **Redundancy & Diversity Telemetry:** Tracks `avg_pairwise_similarity_before` vs `avg_pairwise_similarity_after`, `diversity_gain`, and `suppressed_redundant_count` under a thread-safe `RLock`.
+- **Gateway & Telemetry Endpoints (`app/main.py`):** Mounted `POST /v1/rerank/mmr` and `GET /v1/rerank/mmr/telemetry` with async pytest coverage (`tests/test_mmr_reranker.py`).
