@@ -16,8 +16,8 @@ def test_mmr_suppresses_near_duplicate_chunks_and_boosts_diversity():
     candidates = [
         {
             "chunk_id": "dup_1",
-            "text": "Distributed vector database indexing latency scales sub-linearly with HNSW graphs.",
-            "score": 0.95,
+            "text": "Distributed vector database indexing latency scales sub-linearly with HNSW.",
+            "score": 0.98,
         },
         {
             "chunk_id": "dup_2",
@@ -26,7 +26,7 @@ def test_mmr_suppresses_near_duplicate_chunks_and_boosts_diversity():
         },
         {
             "chunk_id": "dup_3",
-            "text": "Distributed vector database indexing latency scales sub-linearly using HNSW graphs.",
+            "text": "Distributed vector database indexing latency scales sub-linearly using HNSW graph layers.",
             "score": 0.93,
         },
         {

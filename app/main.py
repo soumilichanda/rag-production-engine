@@ -24,6 +24,7 @@ from app.retrieval.cross_encoder_reranker import CrossEncoderAttentionReranker
 from app.retrieval.hierarchical_retriever import HierarchicalParentRetriever
 from app.retrieval.hyde_retriever import HyDEQueryBridgeRetriever
 from app.retrieval.knowledge_graph import KnowledgeGraphIndex
+from app.retrieval.mmr_reranker import MMRDiversityReranker
 from app.retrieval.query_planner import (
     AdaptiveQueryDecomposer,
     SubQuestionExecutionPlanner,
@@ -1097,4 +1098,51 @@ async def get_hyde_retrieval_telemetry():
     return {
         "status": "operational",
         "hyde": hyde_retriever.stats(),
+    }
+
+
+mmr_reranker = MMRDiversityReranker()
+
+
+### --- Phase 48: Maximal Marginal Relevance (MMR) Diversity Reranking ---
+
+
+@app.post("/v1/rerank/mmr", tags=["MMR"])
+async def rerank_with_mmr_diversity(payload: dict):
+    """Rerank candidate chunks using Maximal Marginal Relevance (MMR) to suppress redundancy."""
+    query = str(payload.get("query", "")).strip()
+    top_k = int(payload.get("top_k", 4))
+    lambda_mult = payload.get("lambda_mult")
+    candidates = payload.get("candidates")
+
+    if candidates is None:
+        raw_hits, _ = store.query(
+            dummy_text_to_embedding(query or "mmr"),
+            top_k=max(top_k * 3, 10),
+            threshold=-1.0,
+        )
+        candidates = [
+            {
+                "chunk_id": c.chunk_id,
+                "text": c.text,
+                "score": float(c.similarity_score),
+                "metadata": dict(c.metadata),
+            }
+            for c in raw_hits
+        ]
+
+    return mmr_reranker.rerank(
+        query=query,
+        candidates=candidates,
+        top_k=top_k,
+        lambda_mult=float(lambda_mult) if lambda_mult is not None else None,
+    )
+
+
+@app.get("/v1/rerank/mmr/telemetry", tags=["MMR"])
+async def get_mmr_reranker_telemetry():
+    """Return MMR diversity reranking request counts, diversity gains, and suppressed redundancy telemetry."""
+    return {
+        "status": "operational",
+        "mmr": mmr_reranker.stats(),
     }
