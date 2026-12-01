@@ -1439,6 +1439,110 @@
           }
         }
       }
+    },
+    "/v1/retrieve/hybrid-pipeline/ingest": {
+      "post": {
+        "tags": [
+          "HybridPipeline"
+        ],
+        "summary": "Ingest Hybrid Pipeline Documents",
+        "description": "Ingest document chunks into the unified Dense + BM25 + HyDE RRF orchestrator.",
+        "operationId": "ingest_hybrid_pipeline_documents_v1_retrieve_hybrid_pipeline_ingest_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/retrieve/hybrid-pipeline": {
+      "post": {
+        "tags": [
+          "HybridPipeline"
+        ],
+        "summary": "Execute Hybrid Rrf Pipeline",
+        "description": "Execute unified RRF multi-retriever fusion with optional MMR diversity reranking.",
+        "operationId": "execute_hybrid_rrf_pipeline_v1_retrieve_hybrid_pipeline_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/retrieval/hybrid-pipeline/telemetry": {
+      "get": {
+        "tags": [
+          "HybridPipeline"
+        ],
+        "summary": "Get Hybrid Pipeline Telemetry",
+        "description": "Return telemetry for unified Dense + BM25 + HyDE + MMR RRF retrieval.",
+        "operationId": "get_hybrid_pipeline_telemetry_v1_retrieval_hybrid_pipeline_telemetry_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {

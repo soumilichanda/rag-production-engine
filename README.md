@@ -414,3 +414,11 @@ Automated evaluation framework calculating claim-level lexical and semantic cita
 - **MMR Diversity Reranker (`app/retrieval/mmr_reranker.py`):** Implemented `MMRDiversityReranker` optimizing $\text{MMR}(d_i) = \lambda \cdot \text{Sim}(d_i, q) - (1 - \lambda) \cdot \max_{d_j \in S} \text{Sim}(d_i, d_j)$ across L2-normalized candidate embeddings to penalize near-duplicate chunks and maximize distinct subtopic coverage.
 - **Redundancy & Diversity Telemetry:** Tracks `avg_pairwise_similarity_before` vs `avg_pairwise_similarity_after`, `diversity_gain`, and `suppressed_redundant_count` under a thread-safe `RLock`.
 - **Gateway & Telemetry Endpoints (`app/main.py`):** Mounted `POST /v1/rerank/mmr` and `GET /v1/rerank/mmr/telemetry` with async pytest coverage (`tests/test_mmr_reranker.py`).
+
+---
+
+## 🔀 Phase 49: Reciprocal Rank Fusion (RRF) Multi-Retriever Orchestrator & Unified Hybrid Search Pipeline
+
+- **Component:** `HybridRRFOrchestrator` in `app/retrieval/hybrid_orchestrator.py`.
+- **Pipeline Architecture:** Fuses ranked candidates across **Dense Semantic**, **Okapi BM25 Lexical**, and **HyDE Bridge** retrieval stages via weighted Reciprocal Rank Fusion ($k_{\text{rrf}} = 60$), followed by configurable **MMR Diversity Reranking** ($\lambda$-penalized redundancy suppression).
+- **Gateway Routes:** `POST /v1/retrieve/hybrid-pipeline/ingest`, `POST /v1/retrieve/hybrid-pipeline`, and `GET /v1/retrieval/hybrid-pipeline/telemetry`.
