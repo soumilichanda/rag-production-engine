@@ -47,6 +47,7 @@ from pydantic import BaseModel, Field
 
 from app.core.reranker import ExactTokenOverlapReranker
 from app.retrieval.context_compressor import CrossEncoderContextCompressor
+from app.retrieval.hybrid_orchestrator import HybridRRFOrchestrator
 from app.retrieval.vector_store import InMemoryVectorStore
 from app.schemas.payloads import (
     IngestionRequest,
@@ -80,6 +81,8 @@ query_execution_planner = SubQuestionExecutionPlanner(
 hyde_retriever = HyDEQueryBridgeRetriever(
     embedding_dim=32, num_hypotheticals=3, hyde_weight=0.75
 )
+
+hybrid_rrf_orchestrator = HybridRRFOrchestrator(rrf_k=60)
 
 app = FastAPI(
     title="Production RAG Engine",
@@ -1145,4 +1148,46 @@ async def get_mmr_reranker_telemetry():
     return {
         "status": "operational",
         "mmr": mmr_reranker.stats(),
+    }
+
+
+@app.post("/v1/retrieve/hybrid-pipeline/ingest", tags=["HybridPipeline"])
+async def ingest_hybrid_pipeline_documents(payload: dict):
+    """Ingest document chunks into the unified Dense + BM25 + HyDE RRF orchestrator."""
+    documents = payload.get("documents", [])
+    if not isinstance(documents, list) or not documents:
+        raise HTTPException(
+            status_code=422, detail="documents must be a non-empty list"
+        )
+    result = hybrid_rrf_orchestrator.ingest_documents(documents)
+    return {"status": "indexed", **result}
+
+
+@app.post("/v1/retrieve/hybrid-pipeline", tags=["HybridPipeline"])
+async def execute_hybrid_rrf_pipeline(payload: dict):
+    """Execute unified RRF multi-retriever fusion with optional MMR diversity reranking."""
+    query = str(payload.get("query", "")).strip()
+    if not query:
+        raise HTTPException(status_code=422, detail="query must not be empty")
+    try:
+        return hybrid_rrf_orchestrator.search(
+            query=query,
+            top_k=int(payload.get("top_k", 5)),
+            enable_dense=bool(payload.get("enable_dense", True)),
+            enable_bm25=bool(payload.get("enable_bm25", True)),
+            enable_hyde=bool(payload.get("enable_hyde", True)),
+            use_mmr=bool(payload.get("use_mmr", True)),
+            mmr_lambda=float(payload.get("mmr_lambda", 0.7)),
+            stage_weights=payload.get("stage_weights"),
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.get("/v1/retrieval/hybrid-pipeline/telemetry", tags=["HybridPipeline"])
+async def get_hybrid_pipeline_telemetry():
+    """Return telemetry for unified Dense + BM25 + HyDE + MMR RRF retrieval."""
+    return {
+        "status": "operational",
+        "hybrid_pipeline": hybrid_rrf_orchestrator.stats(),
     }
