@@ -45,6 +45,7 @@ import numpy as np
 from fastapi import FastAPI, HTTPException, status
 from pydantic import BaseModel, Field
 
+from app.core.production_orchestrator import ProductionRAGOrchestrator
 from app.core.reranker import ExactTokenOverlapReranker
 from app.retrieval.context_compressor import CrossEncoderContextCompressor
 from app.retrieval.hybrid_orchestrator import HybridRRFOrchestrator
@@ -83,6 +84,10 @@ hyde_retriever = HyDEQueryBridgeRetriever(
 )
 
 hybrid_rrf_orchestrator = HybridRRFOrchestrator(rrf_k=60)
+
+production_rag_orchestrator = ProductionRAGOrchestrator(
+    hybrid_orchestrator=hybrid_rrf_orchestrator
+)
 
 app = FastAPI(
     title="Production RAG Engine",
@@ -1190,4 +1195,54 @@ async def get_hybrid_pipeline_telemetry():
     return {
         "status": "operational",
         "hybrid_pipeline": hybrid_rrf_orchestrator.stats(),
+    }
+
+
+# --- Phase 50: End-to-End Unified RAG Pipeline Orchestrator & Milestone Telemetry ---
+@app.post("/v1/rag/ingest", tags=["UnifiedRAG"])
+async def ingest_unified_rag_documents(payload: dict):
+    """Ingest documents into the Phase 50 unified RAG pipeline corpus."""
+    documents = payload.get("documents", [])
+    if not isinstance(documents, list) or not documents:
+        raise HTTPException(
+            status_code=422, detail="documents must be a non-empty list"
+        )
+    result = production_rag_orchestrator.hybrid_orchestrator.ingest_documents(documents)
+    return {"status": "indexed", **result}
+
+
+@app.post("/v1/rag/query", tags=["UnifiedRAG"])
+async def execute_unified_rag_query(payload: dict):
+    """Execute end-to-end RAG: guardrails, decomposition, RRF+MMR, compression & citations."""
+    query = str(payload.get("query", "")).strip()
+    if not query:
+        raise HTTPException(status_code=422, detail="query must not be empty")
+    try:
+        outcome = production_rag_orchestrator.execute(
+            query=query,
+            top_k=int(payload.get("top_k", 4)),
+            enable_decomposition=bool(payload.get("enable_decomposition", True)),
+            enable_compression=bool(payload.get("enable_compression", True)),
+            use_mmr=bool(payload.get("use_mmr", True)),
+            mmr_lambda=float(payload.get("mmr_lambda", 0.7)),
+            max_context_tokens=(
+                int(payload["max_context_tokens"])
+                if payload.get("max_context_tokens") is not None
+                else None
+            ),
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    if outcome.get("blocked"):
+        raise HTTPException(status_code=400, detail=outcome)
+    return outcome
+
+
+@app.get("/v1/rag/telemetry", tags=["UnifiedRAG"])
+async def get_unified_rag_telemetry():
+    """Return Phase 50 end-to-end RAG pipeline milestone telemetry."""
+    return {
+        "status": "operational",
+        "pipeline": production_rag_orchestrator.stats(),
     }
