@@ -1543,6 +1543,110 @@
           }
         }
       }
+    },
+    "/v1/rag/ingest": {
+      "post": {
+        "tags": [
+          "UnifiedRAG"
+        ],
+        "summary": "Ingest Unified Rag Documents",
+        "description": "Ingest documents into the Phase 50 unified RAG pipeline corpus.",
+        "operationId": "ingest_unified_rag_documents_v1_rag_ingest_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/query": {
+      "post": {
+        "tags": [
+          "UnifiedRAG"
+        ],
+        "summary": "Execute Unified Rag Query",
+        "description": "Execute end-to-end RAG: guardrails, decomposition, RRF+MMR, compression & citations.",
+        "operationId": "execute_unified_rag_query_v1_rag_query_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/telemetry": {
+      "get": {
+        "tags": [
+          "UnifiedRAG"
+        ],
+        "summary": "Get Unified Rag Telemetry",
+        "description": "Return Phase 50 end-to-end RAG pipeline milestone telemetry.",
+        "operationId": "get_unified_rag_telemetry_v1_rag_telemetry_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
