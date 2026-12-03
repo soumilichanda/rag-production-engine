@@ -430,3 +430,11 @@ Automated evaluation framework calculating claim-level lexical and semantic cita
 - **Component:** `ProductionRAGOrchestrator` in `app/core/production_orchestrator.py`.
 - **Unified End-to-End Architecture:** Chains **Pre-Flight Safety Guardrails & PII Redaction**, **Adaptive Multi-Hop Query Decomposition**, **Hybrid RRF (Dense + Okapi BM25 + HyDE) + MMR Diversity Retrieval**, **Salience-Weighted Contextual Compression**, and **Grounded Inline Citation Synthesis (`[chunk_id]`) with Faithfulness Scoring** into a single production execution pipeline.
 - **Gateway & Milestone Telemetry Routes:** `POST /v1/rag/ingest`, `POST /v1/rag/query`, and `GET /v1/rag/telemetry`.
+
+---
+
+## 📊 Phase 51: Automated RAGAS-Style Evaluation Harness & Golden Dataset Benchmarking
+
+- **Component:** `RAGEvaluationHarness` in `app/evaluation/ragas_harness.py`.
+- **4-Pillar RAGAS Scoring:** Grades single QA turns and multi-sample golden datasets across **Faithfulness**, **Answer Relevance**, **Context Precision (MAP@K)**, and **Context Recall**, aggregated via harmonic mean against configurable regression gates (`pass_threshold`).
+- **Gateway & Benchmark Telemetry Routes:** `POST /v1/rag/evaluate` and `GET /v1/rag/evaluate/telemetry` wired into `ProductionRAGOrchestrator` with async pytest verification (`tests/test_ragas_evaluation.py`).

@@ -1647,6 +1647,68 @@
           }
         }
       }
+    },
+    "/v1/rag/evaluate": {
+      "post": {
+        "tags": [
+          "Evaluation"
+        ],
+        "summary": "Evaluate Rag Golden Dataset",
+        "description": "Evaluate single QA turns or golden benchmark datasets across Faithfulness, Relevance, Precision & Recall.",
+        "operationId": "evaluate_rag_golden_dataset_v1_rag_evaluate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/evaluate/telemetry": {
+      "get": {
+        "tags": [
+          "Evaluation"
+        ],
+        "summary": "Get Rag Evaluation Telemetry",
+        "description": "Return longitudinal RAGAS evaluation run counts, pass rates, and composite benchmark scores.",
+        "operationId": "get_rag_evaluation_telemetry_v1_rag_evaluate_telemetry_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
