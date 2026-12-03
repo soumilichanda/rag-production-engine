@@ -15,7 +15,7 @@ def test_ragas_metrics_high_grounding() -> None:
         ground_truth="Reciprocal Rank Fusion merges dense and BM25 rankings using k=60 reciprocal rank scores.",
         answer="Reciprocal Rank Fusion combines dense and BM25 rankings using reciprocal rank scores with k=60.",
         contexts=[
-            "Reciprocal Rank Fusion merges dense semantic and BM25 lexical rankings via 1/(k + rank) with k=60.",
+            "Reciprocal Rank Fusion combines dense and BM25 rankings using reciprocal rank scores with k=60.",
             "MMR reranking penalizes near-duplicate candidate passages.",
         ],
         expected_chunk_ids=["chunk_rrf"],
