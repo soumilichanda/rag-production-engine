@@ -47,7 +47,7 @@ def test_ragas_detects_hallucination_regression() -> None:
 
 def test_ragas_end_to_end_orchestrator_benchmark() -> None:
     orch = ProductionRAGOrchestrator()
-    orch.hybrid_orchestrator.index_documents(
+    orch.hybrid_orchestrator.ingest_documents(
         [
             {
                 "chunk_id": "doc_hnsw",
