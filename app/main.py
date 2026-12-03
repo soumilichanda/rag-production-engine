@@ -11,6 +11,7 @@ from app.core.semantic_cache import SemanticCache
 from app.core.tenant_semantic_cache import TenantSemanticCache
 from app.core.token_billing import TokenCostLedger
 from app.evaluation.faithfulness import FaithfulnessEvaluator
+from app.evaluation.ragas_harness import RAGEvaluationHarness
 from app.ingestion.semantic_chunker import AdaptiveSemanticChunker
 from app.resilience.adaptive_retry import DecorrelatedJitterRetry, HedgedRequestExecutor
 from app.resilience.canary_router import CanaryTrafficRouter
@@ -1245,4 +1246,40 @@ async def get_unified_rag_telemetry():
     return {
         "status": "operational",
         "pipeline": production_rag_orchestrator.stats(),
+    }
+
+
+### --- Phase 51: Automated RAGAS-Style Evaluation Harness & Golden Dataset Benchmarking ---
+rag_evaluation_harness = RAGEvaluationHarness(
+    orchestrator=production_rag_orchestrator,
+    pass_threshold=0.65,
+)
+
+
+@app.post("/v1/rag/evaluate", tags=["Evaluation"])
+async def evaluate_rag_golden_dataset(payload: dict):
+    """Evaluate single QA turns or golden benchmark datasets across Faithfulness, Relevance, Precision & Recall."""
+    samples = payload.get("samples")
+    if samples is None and "question" in payload and "ground_truth" in payload:
+        samples = [payload]
+    if not samples or not isinstance(samples, list):
+        raise HTTPException(
+            status_code=422,
+            detail="Provide 'samples' list or single 'question' + 'ground_truth'.",
+        )
+    pass_threshold = payload.get("pass_threshold")
+    top_k = int(payload.get("top_k", 4))
+    return rag_evaluation_harness.evaluate_dataset(
+        samples=samples,
+        pass_threshold=float(pass_threshold) if pass_threshold is not None else None,
+        top_k=top_k,
+    )
+
+
+@app.get("/v1/rag/evaluate/telemetry", tags=["Evaluation"])
+async def get_rag_evaluation_telemetry():
+    """Return longitudinal RAGAS evaluation run counts, pass rates, and composite benchmark scores."""
+    return {
+        "status": "operational",
+        "evaluation": rag_evaluation_harness.stats(),
     }
