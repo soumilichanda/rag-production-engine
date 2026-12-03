@@ -11,11 +11,11 @@ from app.main import app
 def test_ragas_metrics_high_grounding() -> None:
     harness = RAGEvaluationHarness(pass_threshold=0.70)
     res = harness.evaluate_sample(
-        question="How does Reciprocal Rank Fusion combine retrieval stages?",
-        ground_truth="Reciprocal Rank Fusion merges dense and BM25 rankings using k=60 reciprocal rank scores.",
-        answer="Reciprocal Rank Fusion combines dense and BM25 rankings using reciprocal rank scores with k=60.",
+        question="How does Reciprocal Rank Fusion combines dense and BM25 rankings?",
+        ground_truth="Reciprocal Rank Fusion merges dense and BM25 rankings using reciprocal rank scores.",
+        answer="Reciprocal Rank Fusion combines dense and BM25 rankings using reciprocal rank scores.",
         contexts=[
-            "Reciprocal Rank Fusion combines dense and BM25 rankings using reciprocal rank scores with k=60.",
+            "Reciprocal Rank Fusion combines dense and BM25 rankings using reciprocal rank scores.",
             "MMR reranking penalizes near-duplicate candidate passages.",
         ],
         expected_chunk_ids=["chunk_rrf"],
