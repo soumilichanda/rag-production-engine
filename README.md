@@ -438,3 +438,8 @@ Automated evaluation framework calculating claim-level lexical and semantic cita
 - **Component:** `RAGEvaluationHarness` in `app/evaluation/ragas_harness.py`.
 - **4-Pillar RAGAS Scoring:** Grades single QA turns and multi-sample golden datasets across **Faithfulness**, **Answer Relevance**, **Context Precision (MAP@K)**, and **Context Recall**, aggregated via harmonic mean against configurable regression gates (`pass_threshold`).
 - **Gateway & Benchmark Telemetry Routes:** `POST /v1/rag/evaluate` and `GET /v1/rag/evaluate/telemetry` wired into `ProductionRAGOrchestrator` with async pytest verification (`tests/test_ragas_evaluation.py`).
+
+### Phase 52: Multi-Tenant Semantic Routing, Adaptive Cache Warmup & Load Benchmarking
+- **Intent-Based Semantic Pipeline Router (`app/core/semantic_router.py`):** Classifies incoming queries via normalized centroid cosine similarity and structural heuristics across `exact_identifier`, `analytical_multihop`, `compliance_sensitive`, and `factual_lookup` retrieval profiles.
+- **Tenant-Isolated Adaptive Cache Warmup (`AdaptiveCacheWarmer`):** Pre-warms high-frequency tenant queries into isolated per-tenant semantic caches (`similarity >= 0.92`) with zero cross-tenant leakage.
+- **Gateway Routing & Tail-Latency Benchmarking (`app/main.py`):** Exposed `POST /v1/rag/route`, `POST /v1/rag/cache/warmup`, `POST /v1/rag/benchmark` (`p50`/`p95`/`p99` & RPS telemetry), and `GET /v1/rag/route/telemetry`.

@@ -1709,6 +1709,152 @@
           }
         }
       }
+    },
+    "/v1/rag/route": {
+      "post": {
+        "tags": [
+          "SemanticRouting"
+        ],
+        "summary": "Route Rag Query",
+        "description": "Route multi-tenant query to optimal retrieval profile with adaptive semantic cache.",
+        "operationId": "route_rag_query_v1_rag_route_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/cache/warmup": {
+      "post": {
+        "tags": [
+          "SemanticRouting"
+        ],
+        "summary": "Warmup Tenant Semantic Cache",
+        "description": "Pre-warm tenant-scoped semantic cache entries from priority query workloads.",
+        "operationId": "warmup_tenant_semantic_cache_v1_rag_cache_warmup_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/benchmark": {
+      "post": {
+        "tags": [
+          "SemanticRouting"
+        ],
+        "summary": "Benchmark Rag Pipeline",
+        "description": "Run automated p50/p95/p99 latency & RPS throughput load benchmark.",
+        "operationId": "benchmark_rag_pipeline_v1_rag_benchmark_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/route/telemetry": {
+      "get": {
+        "tags": [
+          "SemanticRouting"
+        ],
+        "summary": "Get Semantic Routing Telemetry",
+        "description": "Return Phase 52 semantic routing distribution and adaptive cache telemetry.",
+        "operationId": "get_semantic_routing_telemetry_v1_rag_route_telemetry_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
