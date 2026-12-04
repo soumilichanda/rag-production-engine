@@ -90,6 +90,12 @@ production_rag_orchestrator = ProductionRAGOrchestrator(
     hybrid_orchestrator=hybrid_rrf_orchestrator
 )
 
+from app.core.semantic_router import SemanticPipelineRouter
+
+semantic_pipeline_router = SemanticPipelineRouter(
+    orchestrator=production_rag_orchestrator
+)
+
 app = FastAPI(
     title="Production RAG Engine",
     description="Vector retrieval microservice with semantic reranking and context compression",
@@ -1282,4 +1288,68 @@ async def get_rag_evaluation_telemetry():
     return {
         "status": "operational",
         "evaluation": rag_evaluation_harness.stats(),
+    }
+
+
+# --- Phase 52: Multi-Tenant Semantic Routing, Cache Warmup & Load Benchmarking ---
+@app.post("/v1/rag/route", tags=["SemanticRouting"])
+async def route_rag_query(payload: dict):
+    """Route multi-tenant query to optimal retrieval profile with adaptive semantic cache."""
+    query = str(payload.get("query", "")).strip()
+    if not query:
+        raise HTTPException(status_code=422, detail="query must not be empty")
+    tenant_id = str(payload.get("tenant_id", "default")).strip() or "default"
+    use_cache = bool(payload.get("use_cache", True))
+    override_profile = payload.get("override_profile")
+    return semantic_pipeline_router.route_and_execute(
+        query=query,
+        tenant_id=tenant_id,
+        use_cache=use_cache,
+        override_profile=str(override_profile) if override_profile else None,
+    )
+
+
+@app.post("/v1/rag/cache/warmup", tags=["SemanticRouting"])
+async def warmup_tenant_semantic_cache(payload: dict):
+    """Pre-warm tenant-scoped semantic cache entries from priority query workloads."""
+    tenant_id = str(payload.get("tenant_id", "default")).strip() or "default"
+    queries = payload.get("queries", [])
+    if not isinstance(queries, list) or not queries:
+        raise HTTPException(status_code=422, detail="queries must be a non-empty list")
+    return semantic_pipeline_router.cache_warmer.warm_queries(
+        tenant_id=tenant_id,
+        queries=[str(q) for q in queries],
+        orchestrator=production_rag_orchestrator,
+    )
+
+
+@app.post("/v1/rag/benchmark", tags=["SemanticRouting"])
+async def benchmark_rag_pipeline(payload: dict):
+    """Run automated p50/p95/p99 latency & RPS throughput load benchmark."""
+    queries = payload.get("queries", [])
+    if not isinstance(queries, list) or not queries:
+        raise HTTPException(status_code=422, detail="queries must be a non-empty list")
+    iterations = int(payload.get("iterations", 20))
+    tenant_id = (
+        str(payload.get("tenant_id", "benchmark-tenant")).strip() or "benchmark-tenant"
+    )
+    warm_cache_first = bool(payload.get("warm_cache_first", True))
+    try:
+        report = semantic_pipeline_router.run_load_benchmark(
+            queries=[str(q) for q in queries],
+            iterations=iterations,
+            tenant_id=tenant_id,
+            warm_cache_first=warm_cache_first,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {"status": "completed", **report}
+
+
+@app.get("/v1/rag/route/telemetry", tags=["SemanticRouting"])
+async def get_semantic_routing_telemetry():
+    """Return Phase 52 semantic routing distribution and adaptive cache telemetry."""
+    return {
+        "status": "operational",
+        "routing": semantic_pipeline_router.stats(),
     }
