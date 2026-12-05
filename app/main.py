@@ -5,6 +5,7 @@ from fastapi import Request
 from fastapi.responses import JSONResponse, PlainTextResponse
 
 from app.core.citation_audit import ComplianceAuditLog, SemanticCitationGrounder
+from app.core.drift_monitor import EmbeddingDriftMonitor
 from app.core.model_router import CostAwareModelRouter
 from app.core.safety_guardrails import OutputSafetyGuardrail
 from app.core.semantic_cache import SemanticCache
@@ -94,6 +95,12 @@ from app.core.semantic_router import SemanticPipelineRouter
 
 semantic_pipeline_router = SemanticPipelineRouter(
     orchestrator=production_rag_orchestrator
+)
+
+embedding_drift_monitor = EmbeddingDriftMonitor(
+    window_size=100,
+    min_samples=6,
+    auto_recalibrate=True,
 )
 
 app = FastAPI(
@@ -1352,4 +1359,48 @@ async def get_semantic_routing_telemetry():
     return {
         "status": "operational",
         "routing": semantic_pipeline_router.stats(),
+    }
+
+
+# --- Phase 53: Drift Detection, Distribution Shift Monitoring & Index Re-Calibration ---
+@app.post("/v1/rag/drift/baseline", tags=["DriftMonitoring"])
+async def set_rag_drift_baseline(payload: dict):
+    """Fit reference baseline embedding distribution for PSI and centroid drift detection."""
+    texts = payload.get("texts")
+    embeddings = payload.get("embeddings")
+    try:
+        summary = embedding_drift_monitor.fit_baseline(
+            texts=[str(t) for t in texts] if isinstance(texts, list) else None,
+            embeddings=embeddings if isinstance(embeddings, list) else None,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {"status": "baseline_fitted", **summary}
+
+
+@app.post("/v1/rag/drift/check", tags=["DriftMonitoring"])
+async def check_rag_embedding_drift(payload: dict):
+    """Record live observations and evaluate PSI & centroid cosine shift with optional recalibration."""
+    texts = payload.get("texts")
+    embeddings = payload.get("embeddings")
+    force_recalibrate = bool(payload.get("force_recalibrate", False))
+    try:
+        added = embedding_drift_monitor.observe(
+            texts=[str(t) for t in texts] if isinstance(texts, list) else None,
+            embeddings=embeddings if isinstance(embeddings, list) else None,
+        )
+        report = embedding_drift_monitor.check_drift(
+            force_recalibrate=force_recalibrate
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {"observed_added": added, **report.to_dict()}
+
+
+@app.get("/v1/rag/drift/telemetry", tags=["DriftMonitoring"])
+async def get_rag_drift_telemetry():
+    """Return Phase 53 embedding drift detection and automated recalibration telemetry."""
+    return {
+        "status": "operational",
+        "drift": embedding_drift_monitor.stats(),
     }
