@@ -1855,6 +1855,110 @@
           }
         }
       }
+    },
+    "/v1/rag/drift/baseline": {
+      "post": {
+        "tags": [
+          "DriftMonitoring"
+        ],
+        "summary": "Set Rag Drift Baseline",
+        "description": "Fit reference baseline embedding distribution for PSI and centroid drift detection.",
+        "operationId": "set_rag_drift_baseline_v1_rag_drift_baseline_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/drift/check": {
+      "post": {
+        "tags": [
+          "DriftMonitoring"
+        ],
+        "summary": "Check Rag Embedding Drift",
+        "description": "Record live observations and evaluate PSI & centroid cosine shift with optional recalibration.",
+        "operationId": "check_rag_embedding_drift_v1_rag_drift_check_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/drift/telemetry": {
+      "get": {
+        "tags": [
+          "DriftMonitoring"
+        ],
+        "summary": "Get Rag Drift Telemetry",
+        "description": "Return Phase 53 embedding drift detection and automated recalibration telemetry.",
+        "operationId": "get_rag_drift_telemetry_v1_rag_drift_telemetry_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {

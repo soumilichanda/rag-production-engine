@@ -443,3 +443,11 @@ Automated evaluation framework calculating claim-level lexical and semantic cita
 - **Intent-Based Semantic Pipeline Router (`app/core/semantic_router.py`):** Classifies incoming queries via normalized centroid cosine similarity and structural heuristics across `exact_identifier`, `analytical_multihop`, `compliance_sensitive`, and `factual_lookup` retrieval profiles.
 - **Tenant-Isolated Adaptive Cache Warmup (`AdaptiveCacheWarmer`):** Pre-warms high-frequency tenant queries into isolated per-tenant semantic caches (`similarity >= 0.92`) with zero cross-tenant leakage.
 - **Gateway Routing & Tail-Latency Benchmarking (`app/main.py`):** Exposed `POST /v1/rag/route`, `POST /v1/rag/cache/warmup`, `POST /v1/rag/benchmark` (`p50`/`p95`/`p99` & RPS telemetry), and `GET /v1/rag/route/telemetry`.
+
+---
+
+## 📊 Phase 53: Drift Detection, Embedding Distribution Shift Monitoring & Automated Index Re-Calibration
+
+- **Component:** `EmbeddingDriftMonitor` in `app/core/drift_monitor.py`.
+- **Distribution Shift & Re-Calibration Architecture:** Tracks rolling query/document embedding windows against a reference baseline using **Population Stability Index (PSI)** across similarity quantile bins and **Centroid Cosine Shift** ($1 - \cos(\mu_{\text{base}}, \mu_{\text{live}})$), triggering moderate/critical drift alerts and automated baseline re-calibration under a thread-safe `RLock`.
+- **Gateway & Telemetry Routes:** `POST /v1/rag/drift/baseline`, `POST /v1/rag/drift/check`, and `GET /v1/rag/drift/telemetry`.
