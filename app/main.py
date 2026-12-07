@@ -4,6 +4,7 @@ from typing import Any
 from fastapi import Request
 from fastapi.responses import JSONResponse, PlainTextResponse
 
+from app.core.canary_shadow import CanaryShadowTester
 from app.core.citation_audit import ComplianceAuditLog, SemanticCitationGrounder
 from app.core.drift_monitor import EmbeddingDriftMonitor
 from app.core.model_router import CostAwareModelRouter
@@ -1403,4 +1404,77 @@ async def get_rag_drift_telemetry():
     return {
         "status": "operational",
         "drift": embedding_drift_monitor.stats(),
+    }
+
+
+### --- Phase 54: Canary Index Shadow Testing, A/B Retrieval Comparison & Zero-Downtime Rollback ---
+canary_shadow_tester = CanaryShadowTester(orchestrator=production_rag_orchestrator)
+
+
+@app.post("/v1/rag/canary/configure", tags=["Canary"])
+async def configure_canary_shadow(payload: dict):
+    """Configure a candidate shadow index/retrieval profile and traffic sampling ratio."""
+    shadow_config = payload.get("shadow_config")
+    if not isinstance(shadow_config, dict) or not shadow_config:
+        raise HTTPException(
+            status_code=422, detail="'shadow_config' must be a non-empty dictionary."
+        )
+    ratio = float(payload.get("shadow_traffic_ratio", 1.0))
+    try:
+        return canary_shadow_tester.configure_canary(
+            shadow_config=shadow_config,
+            shadow_traffic_ratio=ratio,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/v1/rag/canary/shadow", tags=["Canary"])
+async def execute_canary_shadow_query(payload: dict):
+    """Execute production retrieval alongside shadow candidate and record A/B comparison telemetry."""
+    query = str(payload.get("query", "")).strip()
+    if not query:
+        raise HTTPException(status_code=422, detail="'query' must not be empty.")
+    force_shadow = bool(payload.get("force_shadow", False))
+    return canary_shadow_tester.evaluate_shadow_query(
+        query=query, force_shadow=force_shadow
+    )
+
+
+@app.post("/v1/rag/canary/promote", tags=["Canary"])
+async def promote_canary_shadow(payload: dict | None = None):
+    """Promote validated shadow retrieval configuration to active production."""
+    body = payload or {}
+    min_samples = int(body.get("min_samples", 1))
+    max_fidelity_drop = float(body.get("max_fidelity_drop", 0.05))
+    force = bool(body.get("force", False))
+    try:
+        return canary_shadow_tester.promote_canary(
+            min_samples=min_samples,
+            max_fidelity_drop=max_fidelity_drop,
+            force=force,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/v1/rag/canary/rollback", tags=["Canary"])
+async def rollback_canary_configuration(payload: dict | None = None):
+    """Execute instant zero-downtime rollback to the previous production configuration revision."""
+    body = payload or {}
+    target_version = body.get("target_version")
+    try:
+        return canary_shadow_tester.rollback(
+            target_version=str(target_version) if target_version is not None else None
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/v1/rag/canary/telemetry", tags=["Canary"])
+async def get_canary_shadow_telemetry():
+    """Return active/shadow versions, Jaccard overlap, fidelity deltas, and promotion/rollback counters."""
+    return {
+        "status": "operational",
+        "canary": canary_shadow_tester.stats(),
     }
