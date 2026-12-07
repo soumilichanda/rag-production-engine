@@ -1959,6 +1959,206 @@
           }
         }
       }
+    },
+    "/v1/rag/canary/configure": {
+      "post": {
+        "tags": [
+          "Canary"
+        ],
+        "summary": "Configure Canary Shadow",
+        "description": "Configure a candidate shadow index/retrieval profile and traffic sampling ratio.",
+        "operationId": "configure_canary_shadow_v1_rag_canary_configure_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/canary/shadow": {
+      "post": {
+        "tags": [
+          "Canary"
+        ],
+        "summary": "Execute Canary Shadow Query",
+        "description": "Execute production retrieval alongside shadow candidate and record A/B comparison telemetry.",
+        "operationId": "execute_canary_shadow_query_v1_rag_canary_shadow_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/canary/promote": {
+      "post": {
+        "tags": [
+          "Canary"
+        ],
+        "summary": "Promote Canary Shadow",
+        "description": "Promote validated shadow retrieval configuration to active production.",
+        "operationId": "promote_canary_shadow_v1_rag_canary_promote_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/canary/rollback": {
+      "post": {
+        "tags": [
+          "Canary"
+        ],
+        "summary": "Rollback Canary Configuration",
+        "description": "Execute instant zero-downtime rollback to the previous production configuration revision.",
+        "operationId": "rollback_canary_configuration_v1_rag_canary_rollback_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/canary/telemetry": {
+      "get": {
+        "tags": [
+          "Canary"
+        ],
+        "summary": "Get Canary Shadow Telemetry",
+        "description": "Return active/shadow versions, Jaccard overlap, fidelity deltas, and promotion/rollback counters.",
+        "operationId": "get_canary_shadow_telemetry_v1_rag_canary_telemetry_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {

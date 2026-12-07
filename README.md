@@ -451,3 +451,11 @@ Automated evaluation framework calculating claim-level lexical and semantic cita
 - **Component:** `EmbeddingDriftMonitor` in `app/core/drift_monitor.py`.
 - **Distribution Shift & Re-Calibration Architecture:** Tracks rolling query/document embedding windows against a reference baseline using **Population Stability Index (PSI)** across similarity quantile bins and **Centroid Cosine Shift** ($1 - \cos(\mu_{\text{base}}, \mu_{\text{live}})$), triggering moderate/critical drift alerts and automated baseline re-calibration under a thread-safe `RLock`.
 - **Gateway & Telemetry Routes:** `POST /v1/rag/drift/baseline`, `POST /v1/rag/drift/check`, and `GET /v1/rag/drift/telemetry`.
+
+---
+
+## 🐤 Phase 54: Canary Index Shadow Testing, A/B Retrieval Comparison & Zero-Downtime Rollback
+
+- **Component:** `CanaryShadowTester` in `app/core/canary_shadow.py`.
+- **Shadow A/B Evaluation & Rollback Architecture:** Executes candidate retrieval configurations side-by-side against live production traffic using deterministic query bucketing, tracking **Jaccard Overlap@K**, **Top-1 Rank Agreement**, **Faithfulness Delta**, and **Tail Latency Overhead** under a thread-safe `RLock` with gated promotion and $O(1)$ zero-downtime version rollback.
+- **Gateway & Telemetry Routes:** `POST /v1/rag/canary/configure`, `POST /v1/rag/canary/shadow`, `POST /v1/rag/canary/promote`, `POST /v1/rag/canary/rollback`, and `GET /v1/rag/canary/telemetry`.
