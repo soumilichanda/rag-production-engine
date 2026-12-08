@@ -459,3 +459,7 @@ Automated evaluation framework calculating claim-level lexical and semantic cita
 - **Component:** `CanaryShadowTester` in `app/core/canary_shadow.py`.
 - **Shadow A/B Evaluation & Rollback Architecture:** Executes candidate retrieval configurations side-by-side against live production traffic using deterministic query bucketing, tracking **Jaccard Overlap@K**, **Top-1 Rank Agreement**, **Faithfulness Delta**, and **Tail Latency Overhead** under a thread-safe `RLock` with gated promotion and $O(1)$ zero-downtime version rollback.
 - **Gateway & Telemetry Routes:** `POST /v1/rag/canary/configure`, `POST /v1/rag/canary/shadow`, `POST /v1/rag/canary/promote`, `POST /v1/rag/canary/rollback`, and `GET /v1/rag/canary/telemetry`.
+
+### Phase 55: Semantic Query Firewall, Adversarial Jailbreak Classifier & Policy Audit Hooks
+- **Pre-Retrieval Threat Screening (`app/core/semantic_firewall.py`)**: Evaluates single-turn and multi-turn conversation windows against prompt-injection, role-hijack, system-exfiltration, context-poisoning, and Base64-smuggled payload signatures with normalized risk scoring and synchronous policy audit hooks.
+- **Gateway Firewall & Telemetry Endpoints (`app/main.py`)**: Wired `POST /v1/rag/firewall/inspect`, `POST /v1/rag/firewall/rules`, and `GET /v1/rag/firewall/telemetry` with async pytest coverage in `tests/test_semantic_firewall.py`.

@@ -2159,6 +2159,106 @@
           }
         }
       }
+    },
+    "/v1/rag/firewall/inspect": {
+      "post": {
+        "tags": [
+          "Firewall"
+        ],
+        "summary": "Inspect Rag Query Firewall",
+        "description": "Screen single-turn and multi-turn queries against adversarial jailbreak & poisoning rules.",
+        "operationId": "inspect_rag_query_firewall_v1_rag_firewall_inspect_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FirewallInspectRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/firewall/rules": {
+      "post": {
+        "tags": [
+          "Firewall"
+        ],
+        "summary": "Register Rag Firewall Rule",
+        "description": "Dynamically register or update a semantic firewall detection rule.",
+        "operationId": "register_rag_firewall_rule_v1_rag_firewall_rules_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FirewallRuleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/firewall/telemetry": {
+      "get": {
+        "tags": [
+          "Firewall"
+        ],
+        "summary": "Get Rag Firewall Telemetry",
+        "description": "Return semantic firewall inspection totals, block rates, category hits, and recent blocks.",
+        "operationId": "get_rag_firewall_telemetry_v1_rag_firewall_telemetry_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2286,6 +2386,84 @@
           "contexts"
         ],
         "title": "EvaluatePayload"
+      },
+      "FirewallInspectRequest": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Query",
+            "description": "Incoming user query to inspect"
+          },
+          "history": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "History",
+            "description": "Optional prior conversation turns for multi-turn injection detection"
+          },
+          "tenant_id": {
+            "type": "string",
+            "title": "Tenant Id",
+            "description": "Tenant identifier for audit logging",
+            "default": "default"
+          },
+          "metadata": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Metadata",
+            "description": "Optional request metadata"
+          }
+        },
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "title": "FirewallInspectRequest"
+      },
+      "FirewallRuleRequest": {
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "minLength": 2,
+            "title": "Rule Id",
+            "description": "Unique rule identifier"
+          },
+          "category": {
+            "type": "string",
+            "minLength": 2,
+            "title": "Category",
+            "description": "Threat category label"
+          },
+          "pattern": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Pattern",
+            "description": "Regular expression signature"
+          },
+          "weight": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Weight",
+            "description": "Risk weight in [0.0, 1.0]",
+            "default": 0.75
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "description": "Human-readable rule description",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "rule_id",
+          "category",
+          "pattern"
+        ],
+        "title": "FirewallRuleRequest"
       },
       "GenerationResponse": {
         "properties": {
