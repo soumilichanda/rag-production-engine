@@ -287,6 +287,7 @@ async def evaluate_pipeline_response(payload: EvaluatePayload):
 
 from fastapi.responses import StreamingResponse
 
+from app.core.semantic_firewall import SemanticQueryFirewall
 from app.generation.streamer import StreamingContextSynthesizer
 
 
@@ -1477,4 +1478,66 @@ async def get_canary_shadow_telemetry():
     return {
         "status": "operational",
         "canary": canary_shadow_tester.stats(),
+    }
+
+
+# --- Phase 55: Semantic Query Firewall, Adversarial Jailbreak Classifier & Policy Audit Hooks ---
+semantic_firewall = SemanticQueryFirewall(block_threshold=0.50)
+
+
+class FirewallInspectRequest(BaseModel):
+    query: str = Field(..., min_length=1, description="Incoming user query to inspect")
+    history: list[str] = Field(
+        default_factory=list,
+        description="Optional prior conversation turns for multi-turn injection detection",
+    )
+    tenant_id: str = Field(
+        default="default", description="Tenant identifier for audit logging"
+    )
+    metadata: dict[str, Any] = Field(
+        default_factory=dict, description="Optional request metadata"
+    )
+
+
+class FirewallRuleRequest(BaseModel):
+    rule_id: str = Field(..., min_length=2, description="Unique rule identifier")
+    category: str = Field(..., min_length=2, description="Threat category label")
+    pattern: str = Field(..., min_length=1, description="Regular expression signature")
+    weight: float = Field(
+        default=0.75, ge=0.0, le=1.0, description="Risk weight in [0.0, 1.0]"
+    )
+    description: str = Field(default="", description="Human-readable rule description")
+
+
+@app.post("/v1/rag/firewall/inspect", tags=["Firewall"])
+async def inspect_rag_query_firewall(payload: FirewallInspectRequest):
+    """Screen single-turn and multi-turn queries against adversarial jailbreak & poisoning rules."""
+    verdict = semantic_firewall.inspect(
+        query=payload.query,
+        history=payload.history,
+        tenant_id=payload.tenant_id,
+        metadata=payload.metadata,
+    )
+    return verdict.to_dict()
+
+
+@app.post("/v1/rag/firewall/rules", tags=["Firewall"])
+async def register_rag_firewall_rule(payload: FirewallRuleRequest):
+    """Dynamically register or update a semantic firewall detection rule."""
+    rule = semantic_firewall.register_rule(
+        rule_id=payload.rule_id,
+        category=payload.category,
+        pattern=payload.pattern,
+        weight=payload.weight,
+        description=payload.description,
+    )
+    return {"status": "registered", "rule": rule}
+
+
+@app.get("/v1/rag/firewall/telemetry", tags=["Firewall"])
+async def get_rag_firewall_telemetry():
+    """Return semantic firewall inspection totals, block rates, category hits, and recent blocks."""
+    return {
+        "status": "operational",
+        "firewall": semantic_firewall.telemetry(),
     }

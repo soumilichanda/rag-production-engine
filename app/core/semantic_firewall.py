@@ -5,6 +5,7 @@ Phase 55: Semantic Query Firewall, Adversarial Jailbreak Classifier & Policy Aud
 from __future__ import annotations
 
 import base64
+import binascii
 import re
 import threading
 import time
@@ -158,7 +159,7 @@ class SemanticQueryFirewall:
                     and sum(ch.isprintable() for ch in decoded) / len(decoded) > 0.85
                 ):
                     decoded_fragments.append(decoded)
-            except Exception:
+            except (binascii.Error, ValueError, UnicodeDecodeError):
                 continue
         return " ".join(decoded_fragments)
 
