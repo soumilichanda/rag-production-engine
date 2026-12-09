@@ -2259,6 +2259,110 @@
           }
         }
       }
+    },
+    "/v1/rag/stream/guarded": {
+      "post": {
+        "tags": [
+          "StreamingGuard"
+        ],
+        "summary": "Execute Guarded Provenance Stream",
+        "description": "Stream answer tokens with per-token HMAC provenance watermarks and live hallucination circuit breaker.",
+        "operationId": "execute_guarded_provenance_stream_v1_rag_stream_guarded_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/stream/verify-watermark": {
+      "post": {
+        "tags": [
+          "StreamingGuard"
+        ],
+        "summary": "Verify Stream Watermark Chain",
+        "description": "Verify rolling HMAC-SHA256 token watermark chain integrity for a recorded stream.",
+        "operationId": "verify_stream_watermark_chain_v1_rag_stream_verify_watermark_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/stream/telemetry": {
+      "get": {
+        "tags": [
+          "StreamingGuard"
+        ],
+        "summary": "Get Streaming Provenance Telemetry",
+        "description": "Return streaming provenance watermark counts, grounding averages, and circuit breaker trips.",
+        "operationId": "get_streaming_provenance_telemetry_v1_rag_stream_telemetry_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {

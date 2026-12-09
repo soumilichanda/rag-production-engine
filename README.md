@@ -463,3 +463,11 @@ Automated evaluation framework calculating claim-level lexical and semantic cita
 ### Phase 55: Semantic Query Firewall, Adversarial Jailbreak Classifier & Policy Audit Hooks
 - **Pre-Retrieval Threat Screening (`app/core/semantic_firewall.py`)**: Evaluates single-turn and multi-turn conversation windows against prompt-injection, role-hijack, system-exfiltration, context-poisoning, and Base64-smuggled payload signatures with normalized risk scoring and synchronous policy audit hooks.
 - **Gateway Firewall & Telemetry Endpoints (`app/main.py`)**: Wired `POST /v1/rag/firewall/inspect`, `POST /v1/rag/firewall/rules`, and `GET /v1/rag/firewall/telemetry` with async pytest coverage in `tests/test_semantic_firewall.py`.
+
+---
+
+## 🛡️ Phase 56: Token-Level Output Streaming Watermarking, Provenance Signatures & Hallucination Circuit Breaker
+
+- **Component:** `StreamProvenanceGuard` in `app/core/stream_provenance_guard.py`.
+- **Real-Time Provenance & Circuit Breaker Architecture:** Evaluates streamed answer tokens incrementally against retrieved evidence chunks (`contexts`), stamps every emitted token frame with a rolling **HMAC-SHA256 provenance watermark chain** (`watermark_signature`), and trips an immediate mid-stream **Hallucination Circuit Breaker** (`circuit_state = "OPEN"`) whenever ungrounded drift exceeds `max_drift_threshold` past warm-up.
+- **Gateway & Telemetry Routes:** `POST /v1/rag/stream/guarded`, `POST /v1/rag/stream/verify-watermark`, and `GET /v1/rag/stream/telemetry`.
