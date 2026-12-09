@@ -1,4 +1,5 @@
 import json
+import re
 from typing import Any
 
 from fastapi import Request
@@ -10,6 +11,7 @@ from app.core.drift_monitor import EmbeddingDriftMonitor
 from app.core.model_router import CostAwareModelRouter
 from app.core.safety_guardrails import OutputSafetyGuardrail
 from app.core.semantic_cache import SemanticCache
+from app.core.stream_provenance_guard import StreamProvenanceGuard
 from app.core.tenant_semantic_cache import TenantSemanticCache
 from app.core.token_billing import TokenCostLedger
 from app.evaluation.faithfulness import FaithfulnessEvaluator
@@ -1540,4 +1542,64 @@ async def get_rag_firewall_telemetry():
     return {
         "status": "operational",
         "firewall": semantic_firewall.telemetry(),
+    }
+
+
+### --- Phase 56: Token-Level Output Streaming Watermarking & Hallucination Circuit Breaker ---
+stream_provenance_guard = StreamProvenanceGuard(
+    max_drift_threshold=0.45,
+    min_content_tokens_before_trip=4,
+)
+
+
+@app.post("/v1/rag/stream/guarded", tags=["StreamingGuard"])
+async def execute_guarded_provenance_stream(payload: dict):
+    """Stream answer tokens with per-token HMAC provenance watermarks and live hallucination circuit breaker."""
+    stream_id = str(payload.get("stream_id") or "stream-default")
+    tokens = payload.get("tokens")
+    if tokens is None and "answer_text" in payload:
+        tokens = re.findall(r"\S+\s*", str(payload["answer_text"]))
+    if not tokens or not isinstance(tokens, list):
+        raise HTTPException(
+            status_code=422,
+            detail="Provide 'tokens' list or 'answer_text' string.",
+        )
+    contexts = payload.get("contexts") or []
+    max_drift_threshold = payload.get("max_drift_threshold")
+    min_tokens = payload.get("min_content_tokens_before_trip")
+    return stream_provenance_guard.guard_stream(
+        stream_id=stream_id,
+        tokens=tokens,
+        contexts=contexts,
+        max_drift_threshold=(
+            float(max_drift_threshold) if max_drift_threshold is not None else None
+        ),
+        min_content_tokens_before_trip=(
+            int(min_tokens) if min_tokens is not None else None
+        ),
+    )
+
+
+@app.post("/v1/rag/stream/verify-watermark", tags=["StreamingGuard"])
+async def verify_stream_watermark_chain(payload: dict):
+    """Verify rolling HMAC-SHA256 token watermark chain integrity for a recorded stream."""
+    stream_id = str(payload.get("stream_id") or "")
+    frames = payload.get("frames") or []
+    valid = stream_provenance_guard.verify_watermark_chain(
+        stream_id=stream_id,
+        frames=frames,
+    )
+    return {
+        "stream_id": stream_id,
+        "watermark_chain_valid": valid,
+        "verified_frames": len(frames),
+    }
+
+
+@app.get("/v1/rag/stream/telemetry", tags=["StreamingGuard"])
+async def get_streaming_provenance_telemetry():
+    """Return streaming provenance watermark counts, grounding averages, and circuit breaker trips."""
+    return {
+        "status": "operational",
+        "streaming_guard": stream_provenance_guard.stats(),
     }
