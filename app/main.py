@@ -14,6 +14,7 @@ from app.core.semantic_cache import SemanticCache
 from app.core.stream_provenance_guard import StreamProvenanceGuard
 from app.core.tenant_semantic_cache import TenantSemanticCache
 from app.core.token_billing import TokenCostLedger
+from app.core.zero_trust_rbac import AccessPrincipal, ZeroTrustRetrievalPolicyEngine
 from app.evaluation.faithfulness import FaithfulnessEvaluator
 from app.evaluation.ragas_harness import RAGEvaluationHarness
 from app.ingestion.semantic_chunker import AdaptiveSemanticChunker
@@ -1602,4 +1603,88 @@ async def get_streaming_provenance_telemetry():
     return {
         "status": "operational",
         "streaming_guard": stream_provenance_guard.stats(),
+    }
+
+
+zero_trust_policy_engine = ZeroTrustRetrievalPolicyEngine()
+
+
+# --- Phase 57: Hierarchical Multi-Tenant RBAC & Zero-Trust Retrieval Policy Engine ---
+
+
+@app.post("/v1/rag/policy/evaluate", tags=["ZeroTrustRBAC"])
+async def evaluate_retrieval_policy(payload: dict):
+    """Filter candidate chunks via hierarchical RBAC and row-level document ACLs."""
+    principal = AccessPrincipal(
+        principal_id=str(payload.get("principal_id", "anonymous")),
+        tenant_id=str(payload.get("tenant_id", "default")),
+        role=str(payload.get("role", "viewer")),
+        departments=tuple(str(d) for d in payload.get("departments", [])),
+        clearance_level=int(payload.get("clearance_level", 1)),
+    )
+    chunks = payload.get("chunks", [])
+    if not isinstance(chunks, list):
+        chunks = []
+    res = zero_trust_policy_engine.filter_candidates(principal=principal, chunks=chunks)
+    return {
+        "principal_id": res.principal_id,
+        "tenant_id": res.tenant_id,
+        "role": res.role,
+        "total_candidates": res.total_candidates,
+        "authorized_count": len(res.authorized_chunks),
+        "denied_count": len(res.denied_chunk_ids),
+        "authorized_chunks": res.authorized_chunks,
+        "denied_chunk_ids": res.denied_chunk_ids,
+        "decisions": res.decisions,
+        "latency_ms": res.latency_ms,
+    }
+
+
+@app.post("/v1/rag/retrieve/acl", tags=["ZeroTrustRBAC"])
+async def retrieve_with_zero_trust_acl(payload: dict):
+    """Enforce zero-trust tenant, role, and department ACL filtering prior to ranking."""
+    query = str(payload.get("query", "")).strip()
+    top_k = int(payload.get("top_k", 3))
+    principal = AccessPrincipal(
+        principal_id=str(payload.get("principal_id", "anonymous")),
+        tenant_id=str(payload.get("tenant_id", "default")),
+        role=str(payload.get("role", "viewer")),
+        departments=tuple(str(d) for d in payload.get("departments", [])),
+        clearance_level=int(payload.get("clearance_level", 1)),
+    )
+    corpus = payload.get("corpus", [])
+    if not isinstance(corpus, list):
+        corpus = []
+
+    acl_res = zero_trust_policy_engine.filter_candidates(
+        principal=principal, chunks=corpus
+    )
+    q_tokens = set(query.lower().split())
+    scored: list[dict] = []
+    for chunk in acl_res.authorized_chunks:
+        text = str(chunk.get("text", ""))
+        c_tokens = set(text.lower().split())
+        overlap = (len(q_tokens & c_tokens) / len(q_tokens)) if q_tokens else 0.0
+        item = dict(chunk)
+        item["acl_ranked_score"] = round(overlap, 4)
+        scored.append(item)
+
+    scored.sort(key=lambda x: x["acl_ranked_score"], reverse=True)
+    return {
+        "query": query,
+        "principal_id": principal.principal_id,
+        "tenant_id": principal.tenant_id,
+        "role": principal.role,
+        "inspected_candidates": acl_res.total_candidates,
+        "pruned_unauthorized": len(acl_res.denied_chunk_ids),
+        "results": scored[:top_k],
+    }
+
+
+@app.get("/v1/rag/policy/telemetry", tags=["ZeroTrustRBAC"])
+async def get_zero_trust_policy_telemetry():
+    """Return zero-trust RBAC evaluation metrics, allow rates, and denial breakdowns."""
+    return {
+        "status": "operational",
+        "policy": zero_trust_policy_engine.stats(),
     }
