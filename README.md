@@ -471,3 +471,11 @@ Automated evaluation framework calculating claim-level lexical and semantic cita
 - **Component:** `StreamProvenanceGuard` in `app/core/stream_provenance_guard.py`.
 - **Real-Time Provenance & Circuit Breaker Architecture:** Evaluates streamed answer tokens incrementally against retrieved evidence chunks (`contexts`), stamps every emitted token frame with a rolling **HMAC-SHA256 provenance watermark chain** (`watermark_signature`), and trips an immediate mid-stream **Hallucination Circuit Breaker** (`circuit_state = "OPEN"`) whenever ungrounded drift exceeds `max_drift_threshold` past warm-up.
 - **Gateway & Telemetry Routes:** `POST /v1/rag/stream/guarded`, `POST /v1/rag/stream/verify-watermark`, and `GET /v1/rag/stream/telemetry`.
+
+---
+
+## 🔐 Phase 57: Hierarchical Multi-Tenant RBAC, Row-Level Document ACL Filtering & Zero-Trust Retrieval Policy Engine
+
+- **Component:** `ZeroTrustRetrievalPolicyEngine` in `app/core/zero_trust_rbac.py`.
+- **Zero-Trust Pre-Ranking Authorization:** Enforces strict multi-tenant boundaries (`tenant_id`), hierarchical role rank inheritance (`viewer < analyst < engineer < admin < superadmin`), clearance levels, departmental ACLs, and explicit principal deny-lists prior to retrieval ranking or LLM context assembly.
+- **Gateway & Telemetry Routes:** `POST /v1/rag/policy/evaluate`, `POST /v1/rag/retrieve/acl`, and `GET /v1/rag/policy/telemetry`.

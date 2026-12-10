@@ -2363,6 +2363,110 @@
           }
         }
       }
+    },
+    "/v1/rag/policy/evaluate": {
+      "post": {
+        "tags": [
+          "ZeroTrustRBAC"
+        ],
+        "summary": "Evaluate Retrieval Policy",
+        "description": "Filter candidate chunks via hierarchical RBAC and row-level document ACLs.",
+        "operationId": "evaluate_retrieval_policy_v1_rag_policy_evaluate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/retrieve/acl": {
+      "post": {
+        "tags": [
+          "ZeroTrustRBAC"
+        ],
+        "summary": "Retrieve With Zero Trust Acl",
+        "description": "Enforce zero-trust tenant, role, and department ACL filtering prior to ranking.",
+        "operationId": "retrieve_with_zero_trust_acl_v1_rag_retrieve_acl_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/policy/telemetry": {
+      "get": {
+        "tags": [
+          "ZeroTrustRBAC"
+        ],
+        "summary": "Get Zero Trust Policy Telemetry",
+        "description": "Return zero-trust RBAC evaluation metrics, allow rates, and denial breakdowns.",
+        "operationId": "get_zero_trust_policy_telemetry_v1_rag_policy_telemetry_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
