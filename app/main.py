@@ -107,6 +107,10 @@ embedding_drift_monitor = EmbeddingDriftMonitor(
     auto_recalibrate=True,
 )
 
+from app.core.adaptive_semantic_cache import AdaptiveSemanticCacheEngine
+
+adaptive_semantic_cache = AdaptiveSemanticCacheEngine()
+
 app = FastAPI(
     title="Production RAG Engine",
     description="Vector retrieval microservice with semantic reranking and context compression",
@@ -1687,4 +1691,66 @@ async def get_zero_trust_policy_telemetry():
     return {
         "status": "operational",
         "policy": zero_trust_policy_engine.stats(),
+    }
+
+
+# --- Phase 58: Adaptive Semantic Cache Warming, Query Intent Clustering & TTL Eviction ---
+@app.post("/v1/rag/cache/lookup", tags=["AdaptiveCache"])
+async def adaptive_semantic_cache_lookup(payload: dict):
+    """Lookup a tenant query in the adaptive semantic cache with optional miss-fill."""
+    tenant_id = str(payload.get("tenant_id", "default")).strip() or "default"
+    query = str(payload.get("query", "")).strip()
+    if not query:
+        raise HTTPException(status_code=422, detail="query must not be empty")
+    auto_populate = bool(payload.get("auto_populate", True))
+    ttl_seconds = payload.get("ttl_seconds")
+
+    hit_res = adaptive_semantic_cache.lookup(tenant_id=tenant_id, query=query)
+    if hit_res["hit"] or not auto_populate:
+        return hit_res
+
+    outcome = production_rag_orchestrator.execute(query=query, top_k=3)
+    if not outcome.get("blocked"):
+        adaptive_semantic_cache.store(
+            tenant_id=tenant_id,
+            query=query,
+            payload=outcome,
+            ttl_seconds=float(ttl_seconds) if ttl_seconds is not None else None,
+        )
+    return {
+        **hit_res,
+        "populated": not outcome.get("blocked", False),
+        "payload": outcome,
+    }
+
+
+@app.post("/v1/rag/cache/warm", tags=["AdaptiveCache"])
+async def warm_tenant_intent_clusters(payload: dict):
+    """Pre-warm top recurring query intent clusters for a tenant namespace."""
+    tenant_id = str(payload.get("tenant_id", "default")).strip() or "default"
+    top_n = int(payload.get("top_n_clusters", 5))
+    min_queries = int(payload.get("min_cluster_queries", 1))
+    seed_queries = payload.get("seed_queries", [])
+
+    if isinstance(seed_queries, list):
+        for sq in seed_queries:
+            clean_sq = str(sq).strip()
+            if clean_sq:
+                adaptive_semantic_cache.lookup(tenant_id=tenant_id, query=clean_sq)
+
+    report = adaptive_semantic_cache.warm_intent_clusters(
+        tenant_id=tenant_id,
+        resolver_fn=lambda q: production_rag_orchestrator.execute(query=q, top_k=3),
+        top_n_clusters=top_n,
+        min_cluster_queries=min_queries,
+    )
+    return {"status": "warmed", **report}
+
+
+@app.get("/v1/rag/cache/adaptive/telemetry", tags=["AdaptiveCache"])
+async def get_adaptive_semantic_cache_telemetry():
+    """Return Phase 58 adaptive semantic cache hit ratios, intent clusters & TTL eviction stats."""
+    return {
+        "status": "operational",
+        "adaptive_cache": adaptive_semantic_cache.stats(),
     }
