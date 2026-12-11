@@ -2467,6 +2467,110 @@
           }
         }
       }
+    },
+    "/v1/rag/cache/lookup": {
+      "post": {
+        "tags": [
+          "AdaptiveCache"
+        ],
+        "summary": "Adaptive Semantic Cache Lookup",
+        "description": "Lookup a tenant query in the adaptive semantic cache with optional miss-fill.",
+        "operationId": "adaptive_semantic_cache_lookup_v1_rag_cache_lookup_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/cache/warm": {
+      "post": {
+        "tags": [
+          "AdaptiveCache"
+        ],
+        "summary": "Warm Tenant Intent Clusters",
+        "description": "Pre-warm top recurring query intent clusters for a tenant namespace.",
+        "operationId": "warm_tenant_intent_clusters_v1_rag_cache_warm_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/cache/adaptive/telemetry": {
+      "get": {
+        "tags": [
+          "AdaptiveCache"
+        ],
+        "summary": "Get Adaptive Semantic Cache Telemetry",
+        "description": "Return Phase 58 adaptive semantic cache hit ratios, intent clusters & TTL eviction stats.",
+        "operationId": "get_adaptive_semantic_cache_telemetry_v1_rag_cache_adaptive_telemetry_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {

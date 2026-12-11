@@ -479,3 +479,11 @@ Automated evaluation framework calculating claim-level lexical and semantic cita
 - **Component:** `ZeroTrustRetrievalPolicyEngine` in `app/core/zero_trust_rbac.py`.
 - **Zero-Trust Pre-Ranking Authorization:** Enforces strict multi-tenant boundaries (`tenant_id`), hierarchical role rank inheritance (`viewer < analyst < engineer < admin < superadmin`), clearance levels, departmental ACLs, and explicit principal deny-lists prior to retrieval ranking or LLM context assembly.
 - **Gateway & Telemetry Routes:** `POST /v1/rag/policy/evaluate`, `POST /v1/rag/retrieve/acl`, and `GET /v1/rag/policy/telemetry`.
+
+---
+
+## ⚡ Phase 58: Adaptive Semantic Cache Warming, Query Intent Clustering & TTL Eviction Engine
+
+- **Component:** `AdaptiveSemanticCacheEngine` in `app/core/adaptive_semantic_cache.py`.
+- **Intent Clustering & Adaptive TTL Architecture:** Partitions semantic vector lookups by `tenant_id`, dynamically groups recurring queries into L2-normalized intent clusters, reinforces entry lifetimes logarithmically on cache hits (`base_ttl * (1 + 0.35 * ln(1 + hits))`), and pre-warms high-frequency intent centroids prior to traffic bursts.
+- **Gateway & Telemetry Routes:** `POST /v1/rag/cache/lookup`, `POST /v1/rag/cache/warm`, and `GET /v1/rag/cache/adaptive/telemetry`.
