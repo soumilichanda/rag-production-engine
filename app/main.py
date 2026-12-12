@@ -18,6 +18,7 @@ from app.core.zero_trust_rbac import AccessPrincipal, ZeroTrustRetrievalPolicyEn
 from app.evaluation.faithfulness import FaithfulnessEvaluator
 from app.evaluation.ragas_harness import RAGEvaluationHarness
 from app.ingestion.semantic_chunker import AdaptiveSemanticChunker
+from app.ingestion.structured_table_extractor import StructuredTableExtractor
 from app.resilience.adaptive_retry import DecorrelatedJitterRetry, HedgedRequestExecutor
 from app.resilience.canary_router import CanaryTrafficRouter
 from app.resilience.chaos import ChaosFaultInjector, ChaosInjectedError
@@ -110,6 +111,8 @@ embedding_drift_monitor = EmbeddingDriftMonitor(
 from app.core.adaptive_semantic_cache import AdaptiveSemanticCacheEngine
 
 adaptive_semantic_cache = AdaptiveSemanticCacheEngine()
+
+structured_table_extractor = StructuredTableExtractor()
 
 app = FastAPI(
     title="Production RAG Engine",
@@ -1753,4 +1756,50 @@ async def get_adaptive_semantic_cache_telemetry():
     return {
         "status": "operational",
         "adaptive_cache": adaptive_semantic_cache.stats(),
+    }
+
+
+# --- Phase 59: Multi-Modal Table & Structured Markdown Schema Extractor ---
+@app.post("/v1/rag/ingest/tables", tags=["StructuredTables"])
+async def ingest_structured_tables(payload: dict):
+    """Extract Markdown/HTML tables and Key-Value schemas into row-level retrieval chunks."""
+    doc_id = str(payload.get("doc_id", "")).strip()
+    content = str(payload.get("content", ""))
+    tenant_id = str(payload.get("tenant_id", "default")).strip() or "default"
+    extract_kv = bool(payload.get("extract_kv", True))
+    if not doc_id:
+        raise HTTPException(status_code=422, detail="doc_id must not be empty")
+    try:
+        report = structured_table_extractor.ingest_document(
+            doc_id=doc_id,
+            content=content,
+            tenant_id=tenant_id,
+            extract_kv=extract_kv,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {"status": "indexed", **report}
+
+
+@app.post("/v1/rag/query/tables", tags=["StructuredTables"])
+async def query_structured_table_rows(payload: dict):
+    """Execute hybrid tabular-semantic retrieval with optional column predicate filters."""
+    query = str(payload.get("query", "")).strip()
+    tenant_id = str(payload.get("tenant_id", "default")).strip() or "default"
+    column_filters = payload.get("column_filters")
+    top_k = int(payload.get("top_k", 5))
+    return structured_table_extractor.query_rows(
+        query=query,
+        tenant_id=tenant_id,
+        column_filters=column_filters if isinstance(column_filters, dict) else None,
+        top_k=top_k,
+    )
+
+
+@app.get("/v1/rag/tables/telemetry", tags=["StructuredTables"])
+async def get_structured_tables_telemetry():
+    """Return Phase 59 multi-modal table extraction & hybrid row retrieval telemetry."""
+    return {
+        "status": "operational",
+        "structured_tables": structured_table_extractor.stats(),
     }
