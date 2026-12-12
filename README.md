@@ -487,3 +487,11 @@ Automated evaluation framework calculating claim-level lexical and semantic cita
 - **Component:** `AdaptiveSemanticCacheEngine` in `app/core/adaptive_semantic_cache.py`.
 - **Intent Clustering & Adaptive TTL Architecture:** Partitions semantic vector lookups by `tenant_id`, dynamically groups recurring queries into L2-normalized intent clusters, reinforces entry lifetimes logarithmically on cache hits (`base_ttl * (1 + 0.35 * ln(1 + hits))`), and pre-warms high-frequency intent centroids prior to traffic bursts.
 - **Gateway & Telemetry Routes:** `POST /v1/rag/cache/lookup`, `POST /v1/rag/cache/warm`, and `GET /v1/rag/cache/adaptive/telemetry`.
+
+---
+
+## 📊 Phase 59: Multi-Modal Table & Structured Markdown Schema Extractor
+
+- **Component:** `StructuredTableExtractor` in `app/ingestion/structured_table_extractor.py`.
+- **Architecture & Capabilities:** Parses Markdown pipe-delimited tables, HTML `<table>` structures, and Key-Value specification blocks into typed column schemas (`numeric`, `boolean`, `string`, `mixed`) and row-level hybrid tabular-semantic retrieval chunks under tenant isolation.
+- **Gateway Endpoints:** `POST /v1/rag/ingest/tables`, `POST /v1/rag/query/tables`, and `GET /v1/rag/tables/telemetry`.

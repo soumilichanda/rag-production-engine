@@ -2571,6 +2571,110 @@
           }
         }
       }
+    },
+    "/v1/rag/ingest/tables": {
+      "post": {
+        "tags": [
+          "StructuredTables"
+        ],
+        "summary": "Ingest Structured Tables",
+        "description": "Extract Markdown/HTML tables and Key-Value schemas into row-level retrieval chunks.",
+        "operationId": "ingest_structured_tables_v1_rag_ingest_tables_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/query/tables": {
+      "post": {
+        "tags": [
+          "StructuredTables"
+        ],
+        "summary": "Query Structured Table Rows",
+        "description": "Execute hybrid tabular-semantic retrieval with optional column predicate filters.",
+        "operationId": "query_structured_table_rows_v1_rag_query_tables_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/tables/telemetry": {
+      "get": {
+        "tags": [
+          "StructuredTables"
+        ],
+        "summary": "Get Structured Tables Telemetry",
+        "description": "Return Phase 59 multi-modal table extraction & hybrid row retrieval telemetry.",
+        "operationId": "get_structured_tables_telemetry_v1_rag_tables_telemetry_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
