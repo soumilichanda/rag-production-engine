@@ -2675,6 +2675,110 @@
           }
         }
       }
+    },
+    "/v1/rag/v2/execute": {
+      "post": {
+        "tags": [
+          "UnifiedGatewayV2"
+        ],
+        "summary": "Execute Unified Multimodal Rag V2",
+        "description": "Execute Phase 60 unified v2 multi-modal RAG with RBAC, semantic cache, table fusion & watermarking.",
+        "operationId": "execute_unified_multimodal_rag_v2_v1_rag_v2_execute_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/v2/verify-watermark": {
+      "post": {
+        "tags": [
+          "UnifiedGatewayV2"
+        ],
+        "summary": "Verify Gateway V2 Watermark",
+        "description": "Verify cryptographic HMAC-SHA256 provenance watermark for a Phase 60 gateway response.",
+        "operationId": "verify_gateway_v2_watermark_v1_rag_v2_verify_watermark_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/v2/observability": {
+      "get": {
+        "tags": [
+          "UnifiedGatewayV2"
+        ],
+        "summary": "Get Unified Gateway V2 Observability",
+        "description": "Return Phase 60 production observability dashboard across all RAG subsystems.",
+        "operationId": "get_unified_gateway_v2_observability_v1_rag_v2_observability_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {

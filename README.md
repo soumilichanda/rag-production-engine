@@ -495,3 +495,11 @@ Automated evaluation framework calculating claim-level lexical and semantic cita
 - **Component:** `StructuredTableExtractor` in `app/ingestion/structured_table_extractor.py`.
 - **Architecture & Capabilities:** Parses Markdown pipe-delimited tables, HTML `<table>` structures, and Key-Value specification blocks into typed column schemas (`numeric`, `boolean`, `string`, `mixed`) and row-level hybrid tabular-semantic retrieval chunks under tenant isolation.
 - **Gateway Endpoints:** `POST /v1/rag/ingest/tables`, `POST /v1/rag/query/tables`, and `GET /v1/rag/tables/telemetry`.
+
+---
+
+## 🏆 Phase 60: Unified Multi-Modal Hybrid RAG Gateway & Production Observability Dashboard
+
+- **Component:** `UnifiedMultiModalGateway` in `app/core/unified_multimodal_gateway.py`.
+- **Unified v2 Production Architecture:** Chains **Zero-Trust Tenant & Role Admission Gates**, **Tenant- & Clearance-Scoped Semantic Fast-Path Caching**, **Multi-Modal Unstructured + Structured Tabular Schema Fusion**, **Cryptographic HMAC-SHA256 Provenance Watermarking**, and **Real-Time Observability Telemetry** (`avg`/`p50`/`p95` latency, cache hit ratios, RBAC denials, and subsystem health).
+- **Gateway & Observability Routes:** `POST /v1/rag/v2/execute`, `POST /v1/rag/v2/verify-watermark`, and `GET /v1/rag/v2/observability`.
