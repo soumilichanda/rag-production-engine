@@ -298,6 +298,7 @@ async def evaluate_pipeline_response(payload: EvaluatePayload):
 from fastapi.responses import StreamingResponse
 
 from app.core.semantic_firewall import SemanticQueryFirewall
+from app.core.unified_multimodal_gateway import UnifiedMultiModalGateway
 from app.generation.streamer import StreamingContextSynthesizer
 
 
@@ -1803,3 +1804,57 @@ async def get_structured_tables_telemetry():
         "status": "operational",
         "structured_tables": structured_table_extractor.stats(),
     }
+
+
+# --- Phase 60: Unified Multi-Modal Hybrid RAG Gateway & Production Observability Dashboard ---
+unified_multimodal_gateway = UnifiedMultiModalGateway(
+    orchestrator=globals().get("production_rag_orchestrator"),
+    table_extractor=globals().get("structured_table_extractor"),
+    rbac_engine=globals().get("zero_trust_rbac_engine"),
+    semantic_cache=globals().get("adaptive_semantic_cache"),
+    stream_guard=globals().get("stream_provenance_guard"),
+)
+
+
+@app.post("/v1/rag/v2/execute", tags=["UnifiedGatewayV2"])
+async def execute_unified_multimodal_rag_v2(payload: dict):
+    """Execute Phase 60 unified v2 multi-modal RAG with RBAC, semantic cache, table fusion & watermarking."""
+    query = str(payload.get("query", "")).strip()
+    if not query:
+        raise HTTPException(status_code=422, detail="query must not be empty")
+
+    outcome = unified_multimodal_gateway.execute(
+        query=query,
+        tenant_id=str(payload.get("tenant_id", "default")),
+        role=str(payload.get("role", "analyst")),
+        clearance=str(payload.get("clearance", "internal")),
+        required_role=str(payload.get("required_role", "viewer")),
+        required_clearance=str(payload.get("required_clearance", "public")),
+        top_k=int(payload.get("top_k", 4)),
+        include_tables=bool(payload.get("include_tables", True)),
+        use_cache=bool(payload.get("use_cache", True)),
+    )
+    if not outcome.get("authorized", True):
+        raise HTTPException(status_code=403, detail=outcome)
+    if outcome.get("blocked"):
+        raise HTTPException(status_code=400, detail=outcome)
+    return outcome
+
+
+@app.post("/v1/rag/v2/verify-watermark", tags=["UnifiedGatewayV2"])
+async def verify_gateway_v2_watermark(payload: dict):
+    """Verify cryptographic HMAC-SHA256 provenance watermark for a Phase 60 gateway response."""
+    valid = unified_multimodal_gateway.verify_watermark(
+        tenant_id=str(payload.get("tenant_id", "default")),
+        query=str(payload.get("query", "")),
+        answer=str(payload.get("answer", "")),
+        citations=list(payload.get("citations", [])),
+        signature=str(payload.get("watermark_signature", "")),
+    )
+    return {"valid": valid}
+
+
+@app.get("/v1/rag/v2/observability", tags=["UnifiedGatewayV2"])
+async def get_unified_gateway_v2_observability():
+    """Return Phase 60 production observability dashboard across all RAG subsystems."""
+    return unified_multimodal_gateway.observability_dashboard()
