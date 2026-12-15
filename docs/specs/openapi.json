@@ -2779,6 +2779,164 @@
           }
         }
       }
+    },
+    "/v1/rag/v2/canary/shadow": {
+      "post": {
+        "tags": [
+          "CanaryRolloutV2"
+        ],
+        "summary": "Execute Canary V2 Shadow Mirror",
+        "description": "Mirror live query across v1 baseline and v2 gateway while recording parity & latency telemetry.",
+        "operationId": "execute_canary_v2_shadow_mirror_v1_rag_v2_canary_shadow_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/v2/canary/evaluate": {
+      "post": {
+        "tags": [
+          "CanaryRolloutV2"
+        ],
+        "summary": "Evaluate Canary V2 Regression Gate",
+        "description": "Evaluate shadow parity and tail-latency regression gates to promote or rollback canary weight.",
+        "operationId": "evaluate_canary_v2_regression_gate_v1_rag_v2_canary_evaluate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/v2/canary/reset": {
+      "post": {
+        "tags": [
+          "CanaryRolloutV2"
+        ],
+        "summary": "Reset Canary V2 Rollout State",
+        "description": "Reset canary rollout weight and clear sliding shadow sample window.",
+        "operationId": "reset_canary_v2_rollout_state_v1_rag_v2_canary_reset_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/v2/canary/telemetry": {
+      "get": {
+        "tags": [
+          "CanaryRolloutV2"
+        ],
+        "summary": "Get Canary V2 Rollout Telemetry",
+        "description": "Return Phase 61 canary rollout weight, shadow comparison stats, promotions & rollbacks.",
+        "operationId": "get_canary_v2_rollout_telemetry_v1_rag_v2_canary_telemetry_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {

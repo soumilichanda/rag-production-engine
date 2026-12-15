@@ -503,3 +503,7 @@ Automated evaluation framework calculating claim-level lexical and semantic cita
 - **Component:** `UnifiedMultiModalGateway` in `app/core/unified_multimodal_gateway.py`.
 - **Unified v2 Production Architecture:** Chains **Zero-Trust Tenant & Role Admission Gates**, **Tenant- & Clearance-Scoped Semantic Fast-Path Caching**, **Multi-Modal Unstructured + Structured Tabular Schema Fusion**, **Cryptographic HMAC-SHA256 Provenance Watermarking**, and **Real-Time Observability Telemetry** (`avg`/`p50`/`p95` latency, cache hit ratios, RBAC denials, and subsystem health).
 - **Gateway & Observability Routes:** `POST /v1/rag/v2/execute`, `POST /v1/rag/v2/verify-watermark`, and `GET /v1/rag/v2/observability`.
+
+### Phase 61: Automated Canary Rollout, Shadow Traffic Mirroring & Regression Gate Controller
+- **Canary Rollout Controller (`app/core/canary_rollout_controller.py`):** Executes side-by-side `v1` baseline vs. `v2` multi-modal gateway shadow traffic mirroring with SHA-256 deterministic traffic bucketing (`0% -> 10% -> 25% -> 50% -> 100%`), Jaccard citation overlap scoring, and `p95` latency regression gating with instant automated rollback.
+- **Gateway & Telemetry Routes (`app/main.py`):** Mounted `POST /v1/rag/v2/canary/shadow`, `POST /v1/rag/v2/canary/evaluate`, `POST /v1/rag/v2/canary/reset`, and `GET /v1/rag/v2/canary/telemetry`.
