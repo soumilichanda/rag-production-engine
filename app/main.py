@@ -5,6 +5,7 @@ from typing import Any
 from fastapi import Request
 from fastapi.responses import JSONResponse, PlainTextResponse
 
+from app.core.canary_rollout_controller import CanaryRolloutController
 from app.core.canary_shadow import CanaryShadowTester
 from app.core.citation_audit import ComplianceAuditLog, SemanticCitationGrounder
 from app.core.drift_monitor import EmbeddingDriftMonitor
@@ -1858,3 +1859,71 @@ async def verify_gateway_v2_watermark(payload: dict):
 async def get_unified_gateway_v2_observability():
     """Return Phase 60 production observability dashboard across all RAG subsystems."""
     return unified_multimodal_gateway.observability_dashboard()
+
+
+# --- Phase 61: Automated Canary Rollout, Shadow Traffic Mirroring & Regression Gate Controller ---
+def _canary_v1_exec(query: str, tenant_id: str, top_k: int) -> dict:
+    orch = globals().get("production_rag_orchestrator")
+    if orch is not None:
+        return orch.execute(query=query, top_k=top_k)
+    return {"answer": f"[v1] {query}", "citations": []}
+
+
+def _canary_v2_exec(query: str, tenant_id: str, top_k: int) -> dict:
+    gw = globals().get("unified_multimodal_gateway")
+    if gw is not None:
+        return gw.execute(query=query, tenant_id=tenant_id, top_k=top_k)
+    return {"answer": f"[v2] {query}", "citations": []}
+
+
+canary_rollout_controller = CanaryRolloutController(
+    v1_executor=_canary_v1_exec,
+    v2_executor=_canary_v2_exec,
+    initial_weight_pct=10,
+    min_samples_for_gate=2,
+)
+
+
+@app.post("/v1/rag/v2/canary/shadow", tags=["CanaryRolloutV2"])
+async def execute_canary_v2_shadow_mirror(payload: dict):
+    """Mirror live query across v1 baseline and v2 gateway while recording parity & latency telemetry."""
+    query = str(payload.get("query", "")).strip()
+    if not query:
+        raise HTTPException(status_code=422, detail="query must not be empty")
+    tenant_id = str(payload.get("tenant_id", "default"))
+    top_k = int(payload.get("top_k", 4))
+    force_shadow = bool(payload.get("force_shadow", True))
+    return canary_rollout_controller.mirror_query(
+        query=query,
+        tenant_id=tenant_id,
+        top_k=top_k,
+        force_shadow=force_shadow,
+    )
+
+
+@app.post("/v1/rag/v2/canary/evaluate", tags=["CanaryRolloutV2"])
+async def evaluate_canary_v2_regression_gate(payload: dict | None = None):
+    """Evaluate shadow parity and tail-latency regression gates to promote or rollback canary weight."""
+    body = payload or {}
+    auto_adjust = bool(body.get("auto_adjust", True))
+    return canary_rollout_controller.evaluate_rollout(auto_adjust=auto_adjust)
+
+
+@app.post("/v1/rag/v2/canary/reset", tags=["CanaryRolloutV2"])
+async def reset_canary_v2_rollout_state(payload: dict | None = None):
+    """Reset canary rollout weight and clear sliding shadow sample window."""
+    body = payload or {}
+    weight_pct = int(body.get("weight_pct", 10))
+    try:
+        return canary_rollout_controller.reset_rollout(weight_pct=weight_pct)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.get("/v1/rag/v2/canary/telemetry", tags=["CanaryRolloutV2"])
+async def get_canary_v2_rollout_telemetry():
+    """Return Phase 61 canary rollout weight, shadow comparison stats, promotions & rollbacks."""
+    return {
+        "status": "operational",
+        "canary_rollout": canary_rollout_controller.telemetry(),
+    }
