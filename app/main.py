@@ -12,6 +12,7 @@ from app.core.drift_monitor import EmbeddingDriftMonitor
 from app.core.model_router import CostAwareModelRouter
 from app.core.safety_guardrails import OutputSafetyGuardrail
 from app.core.semantic_cache import SemanticCache
+from app.core.shadow_traffic_replayer import ShadowTrafficReplayer
 from app.core.stream_provenance_guard import StreamProvenanceGuard
 from app.core.tenant_semantic_cache import TenantSemanticCache
 from app.core.token_billing import TokenCostLedger
@@ -114,6 +115,8 @@ from app.core.adaptive_semantic_cache import AdaptiveSemanticCacheEngine
 adaptive_semantic_cache = AdaptiveSemanticCacheEngine()
 
 structured_table_extractor = StructuredTableExtractor()
+
+shadow_traffic_replayer = ShadowTrafficReplayer()
 
 app = FastAPI(
     title="Production RAG Engine",
@@ -1926,4 +1929,27 @@ async def get_canary_v2_rollout_telemetry():
     return {
         "status": "operational",
         "canary_rollout": canary_rollout_controller.telemetry(),
+    }
+
+
+# --- Phase 62: Automated Shadow-Traffic Replay & Production Log Replayer ---
+@app.post("/v1/rag/replay/run", tags=["ShadowReplay"])
+async def run_shadow_traffic_replay(payload: dict):
+    """Replay production log entries through ShadowTrafficReplayer for parity & latency gating."""
+    entries = payload.get("entries", [])
+    if not isinstance(entries, list) or not entries:
+        raise HTTPException(status_code=422, detail="entries must be a non-empty list")
+    try:
+        report = shadow_traffic_replayer.replay(entries=entries)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {"status": "completed", **report}
+
+
+@app.get("/v1/rag/replay/telemetry", tags=["ShadowReplay"])
+async def get_shadow_traffic_replay_telemetry():
+    """Return Phase 62 shadow-traffic replay totals, overlap scores, and regression gate counts."""
+    return {
+        "status": "operational",
+        "replay": shadow_traffic_replayer.stats(),
     }
