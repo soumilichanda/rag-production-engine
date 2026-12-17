@@ -2937,6 +2937,68 @@
           }
         }
       }
+    },
+    "/v1/rag/replay/run": {
+      "post": {
+        "tags": [
+          "ShadowReplay"
+        ],
+        "summary": "Run Shadow Traffic Replay",
+        "description": "Replay production log entries through ShadowTrafficReplayer for parity & latency gating.",
+        "operationId": "run_shadow_traffic_replay_v1_rag_replay_run_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/replay/telemetry": {
+      "get": {
+        "tags": [
+          "ShadowReplay"
+        ],
+        "summary": "Get Shadow Traffic Replay Telemetry",
+        "description": "Return Phase 62 shadow-traffic replay totals, overlap scores, and regression gate counts.",
+        "operationId": "get_shadow_traffic_replay_telemetry_v1_rag_replay_telemetry_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {

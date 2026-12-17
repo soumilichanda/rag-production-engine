@@ -507,3 +507,7 @@ Automated evaluation framework calculating claim-level lexical and semantic cita
 ### Phase 61: Automated Canary Rollout, Shadow Traffic Mirroring & Regression Gate Controller
 - **Canary Rollout Controller (`app/core/canary_rollout_controller.py`):** Executes side-by-side `v1` baseline vs. `v2` multi-modal gateway shadow traffic mirroring with SHA-256 deterministic traffic bucketing (`0% -> 10% -> 25% -> 50% -> 100%`), Jaccard citation overlap scoring, and `p95` latency regression gating with instant automated rollback.
 - **Gateway & Telemetry Routes (`app/main.py`):** Mounted `POST /v1/rag/v2/canary/shadow`, `POST /v1/rag/v2/canary/evaluate`, `POST /v1/rag/v2/canary/reset`, and `GET /v1/rag/v2/canary/telemetry`.
+
+### Phase 62: Automated Shadow-Traffic Replay & Production Log Replayer
+- **Shadow Traffic Replayer (`app/core/shadow_traffic_replayer.py`):** Replays recorded production query logs deterministically against baseline and candidate pipelines, computing Jaccard citation overlap parity, `p95` latency regression ratios, and thread-safe telemetry rollups.
+- **Gateway & Telemetry Routes (`app/main.py`):** Mounted `POST /v1/rag/replay/run` and `GET /v1/rag/replay/telemetry`.
