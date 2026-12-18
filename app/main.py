@@ -301,6 +301,7 @@ async def evaluate_pipeline_response(payload: EvaluatePayload):
 
 from fastapi.responses import StreamingResponse
 
+from app.core.regression_alerter import RegressionAlerter
 from app.core.semantic_firewall import SemanticQueryFirewall
 from app.core.unified_multimodal_gateway import UnifiedMultiModalGateway
 from app.generation.streamer import StreamingContextSynthesizer
@@ -1952,4 +1953,39 @@ async def get_shadow_traffic_replay_telemetry():
     return {
         "status": "operational",
         "replay": shadow_traffic_replayer.stats(),
+    }
+
+
+# --- Phase 63: Automated Regression Alerting & Gate Rollback Triggers ---
+regression_alerter = RegressionAlerter(
+    min_citation_overlap=0.70,
+    max_p95_regression_ratio=1.25,
+    cooldown_sec=0.0,
+)
+
+
+def _trigger_canary_rollback(_report: dict) -> None:
+    ctrl = globals().get("canary_rollout_controller")
+    if ctrl is not None:
+        ctrl.reset_rollout(weight_pct=0)
+
+
+@app.post("/v1/rag/alerts/evaluate", tags=["RegressionAlerts"])
+async def evaluate_regression_alert(payload: dict):
+    """Evaluate a Phase 62 replay report and optionally trigger a canary rollback on critical regression."""
+    report = payload.get("report")
+    if not isinstance(report, dict) or not report:
+        raise HTTPException(status_code=422, detail="report must be a non-empty object")
+    auto_rollback = bool(payload.get("auto_rollback", True))
+    rollback_fn = _trigger_canary_rollback if auto_rollback else None
+    result = regression_alerter.evaluate_report(report=report, rollback_fn=rollback_fn)
+    return {"status": "evaluated", **result}
+
+
+@app.get("/v1/rag/alerts/telemetry", tags=["RegressionAlerts"])
+async def get_regression_alert_telemetry():
+    """Return Phase 63 regression alert counts, rollback triggers, thresholds, and recent alert history."""
+    return {
+        "status": "operational",
+        "alerts": regression_alerter.telemetry(),
     }
