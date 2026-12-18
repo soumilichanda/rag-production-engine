@@ -511,3 +511,7 @@ Automated evaluation framework calculating claim-level lexical and semantic cita
 ### Phase 62: Automated Shadow-Traffic Replay & Production Log Replayer
 - **Shadow Traffic Replayer (`app/core/shadow_traffic_replayer.py`):** Replays recorded production query logs deterministically against baseline and candidate pipelines, computing Jaccard citation overlap parity, `p95` latency regression ratios, and thread-safe telemetry rollups.
 - **Gateway & Telemetry Routes (`app/main.py`):** Mounted `POST /v1/rag/replay/run` and `GET /v1/rag/replay/telemetry`.
+
+### Phase 63: Automated Regression Alerting & Gate Rollback Triggers
+- **Regression Alerter (`app/core/regression_alerter.py`):** Evaluates Phase 62 shadow-traffic replay reports to classify severity (`ok`, `warning`, `critical`), deduplicates repeated alerts inside a configurable cooldown window, and triggers automated rollback callbacks on critical regressions under a thread-safe `RLock`.
+- **Gateway & Telemetry Routes (`app/main.py`):** Mounted `POST /v1/rag/alerts/evaluate` and `GET /v1/rag/alerts/telemetry`.

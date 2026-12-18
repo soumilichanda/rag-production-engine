@@ -2999,6 +2999,68 @@
           }
         }
       }
+    },
+    "/v1/rag/alerts/evaluate": {
+      "post": {
+        "tags": [
+          "RegressionAlerts"
+        ],
+        "summary": "Evaluate Regression Alert",
+        "description": "Evaluate a Phase 62 replay report and optionally trigger a canary rollback on critical regression.",
+        "operationId": "evaluate_regression_alert_v1_rag_alerts_evaluate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/alerts/telemetry": {
+      "get": {
+        "tags": [
+          "RegressionAlerts"
+        ],
+        "summary": "Get Regression Alert Telemetry",
+        "description": "Return Phase 63 regression alert counts, rollback triggers, thresholds, and recent alert history.",
+        "operationId": "get_regression_alert_telemetry_v1_rag_alerts_telemetry_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
