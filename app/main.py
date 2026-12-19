@@ -301,6 +301,7 @@ async def evaluate_pipeline_response(payload: EvaluatePayload):
 
 from fastapi.responses import StreamingResponse
 
+from app.core.incident_timeline import IncidentTimelineManager
 from app.core.regression_alerter import RegressionAlerter
 from app.core.semantic_firewall import SemanticQueryFirewall
 from app.core.unified_multimodal_gateway import UnifiedMultiModalGateway
@@ -1988,4 +1989,49 @@ async def get_regression_alert_telemetry():
     return {
         "status": "operational",
         "alerts": regression_alerter.telemetry(),
+    }
+
+
+# --- Phase 64: Alert Deduplication, Escalation Policies & Incident Timeline ---
+incident_timeline_manager = IncidentTimelineManager(escalation_threshold=2)
+
+
+@app.post("/v1/rag/incidents/record", tags=["Incidents"])
+async def record_incident_alert(payload: dict):
+    """Record a Phase 63 alert into the deduplicated incident timeline."""
+    service = str(payload.get("service", "")).strip()
+    metric = str(payload.get("metric", "")).strip()
+    severity = str(payload.get("severity", "warning")).strip()
+    message = str(payload.get("message", "")).strip()
+    if not service or not metric:
+        raise HTTPException(
+            status_code=422, detail="service and metric must be non-empty strings"
+        )
+    result = incident_timeline_manager.record_alert(
+        service=service,
+        metric=metric,
+        severity=severity,
+        message=message,
+    )
+    return {"status": "recorded", **result}
+
+
+@app.post("/v1/rag/incidents/{incident_id}/resolve", tags=["Incidents"])
+async def resolve_incident_event(incident_id: str):
+    """Resolve an active incident in the timeline."""
+    resolved = incident_timeline_manager.resolve_incident(incident_id)
+    if resolved is None:
+        raise HTTPException(status_code=404, detail="Incident not found")
+    return {"status": "resolved", **resolved}
+
+
+@app.get("/v1/rag/incidents/timeline", tags=["Incidents"])
+async def get_incident_timeline(status: str | None = None):
+    """Return Phase 64 incident timeline entries and deduplication/escalation telemetry."""
+    timeline = incident_timeline_manager.get_timeline(status=status)
+    return {
+        "status": "operational",
+        "count": len(timeline),
+        "timeline": timeline,
+        "telemetry": incident_timeline_manager.telemetry(),
     }
