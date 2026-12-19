@@ -1,4 +1,4 @@
-# Production RAG Engine 🧠⚡
+﻿# Production RAG Engine 🧠⚡
 
 Production Retrieval-Augmented Generation (RAG) platform featuring strict Pydantic V2 data contracts, an in-memory L2-normalized cosine vector store, semantic reranking, and hallucination guardrails.
 
@@ -515,3 +515,8 @@ Automated evaluation framework calculating claim-level lexical and semantic cita
 ### Phase 63: Automated Regression Alerting & Gate Rollback Triggers
 - **Regression Alerter (`app/core/regression_alerter.py`):** Evaluates Phase 62 shadow-traffic replay reports to classify severity (`ok`, `warning`, `critical`), deduplicates repeated alerts inside a configurable cooldown window, and triggers automated rollback callbacks on critical regressions under a thread-safe `RLock`.
 - **Gateway & Telemetry Routes (`app/main.py`):** Mounted `POST /v1/rag/alerts/evaluate` and `GET /v1/rag/alerts/telemetry`.
+
+### Phase 64: Alert Deduplication, Escalation Policies & Incident Timeline
+- Added `IncidentTimelineManager` (`app/core/incident_timeline.py`) to deduplicate active Phase 63 alerts by `(service, metric)`, escalate on repeat threshold or `critical` severity, and track resolution telemetry.
+- Mounted `POST /v1/rag/incidents/record`, `POST /v1/rag/incidents/{incident_id}/resolve`, and `GET /v1/rag/incidents/timeline` in `app/main.py`.
+- Added async pytest coverage in `tests/test_incident_timeline.py` and re-exported `docs/specs/openapi.json`.
