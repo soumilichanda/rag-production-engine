@@ -10,6 +10,7 @@ from app.core.canary_shadow import CanaryShadowTester
 from app.core.citation_audit import ComplianceAuditLog, SemanticCitationGrounder
 from app.core.drift_monitor import EmbeddingDriftMonitor
 from app.core.model_router import CostAwareModelRouter
+from app.core.postmortem_reporter import PostmortemReporter
 from app.core.safety_guardrails import OutputSafetyGuardrail
 from app.core.semantic_cache import SemanticCache
 from app.core.shadow_traffic_replayer import ShadowTrafficReplayer
@@ -2034,4 +2035,36 @@ async def get_incident_timeline(status: str | None = None):
         "count": len(timeline),
         "timeline": timeline,
         "telemetry": incident_timeline_manager.telemetry(),
+    }
+
+
+# --- Phase 65: Automated Postmortem Generator & SLA Breach Reporting ---
+postmortem_reporter = PostmortemReporter()
+
+
+@app.post("/v1/rag/postmortems/generate", tags=["Postmortems"])
+async def generate_postmortem_report(payload: dict):
+    """Generate a structured postmortem report and SLA breach summary from incidents."""
+    incidents = payload.get("incidents", [])
+    window_label = str(payload.get("window_label", "last_24h")).strip() or "last_24h"
+    if not isinstance(incidents, list) or not incidents:
+        raise HTTPException(
+            status_code=422, detail="incidents must be a non-empty list"
+        )
+    try:
+        report = postmortem_reporter.generate_report(
+            incidents=incidents,
+            window_label=window_label,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {"status": "generated", **report}
+
+
+@app.get("/v1/rag/postmortems/telemetry", tags=["Postmortems"])
+async def get_postmortem_telemetry():
+    """Return Phase 65 postmortem generation counts, SLA breach totals, and recent reports."""
+    return {
+        "status": "operational",
+        "postmortems": postmortem_reporter.telemetry(),
     }
