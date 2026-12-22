@@ -520,3 +520,8 @@ Automated evaluation framework calculating claim-level lexical and semantic cita
 - Added `IncidentTimelineManager` (`app/core/incident_timeline.py`) to deduplicate active Phase 63 alerts by `(service, metric)`, escalate on repeat threshold or `critical` severity, and track resolution telemetry.
 - Mounted `POST /v1/rag/incidents/record`, `POST /v1/rag/incidents/{incident_id}/resolve`, and `GET /v1/rag/incidents/timeline` in `app/main.py`.
 - Added async pytest coverage in `tests/test_incident_timeline.py` and re-exported `docs/specs/openapi.json`.
+
+### Phase 65: Automated Postmortem Generator & SLA Breach Reporting
+- Added `PostmortemReporter` (`app/core/postmortem_reporter.py`) to consume Phase 64 incident timelines, compute MTTR, flag per-severity SLA breaches, and export structured Markdown/JSON postmortem reports.
+- Mounted `POST /v1/rag/postmortems/generate` and `GET /v1/rag/postmortems/telemetry` in `app/main.py`.
+- Added async pytest coverage in `tests/test_postmortem_reporter.py` and re-exported `docs/specs/openapi.json`.

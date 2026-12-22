@@ -3192,6 +3192,68 @@
           }
         }
       }
+    },
+    "/v1/rag/postmortems/generate": {
+      "post": {
+        "tags": [
+          "Postmortems"
+        ],
+        "summary": "Generate Postmortem Report",
+        "description": "Generate a structured postmortem report and SLA breach summary from incidents.",
+        "operationId": "generate_postmortem_report_v1_rag_postmortems_generate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/postmortems/telemetry": {
+      "get": {
+        "tags": [
+          "Postmortems"
+        ],
+        "summary": "Get Postmortem Telemetry",
+        "description": "Return Phase 65 postmortem generation counts, SLA breach totals, and recent reports.",
+        "operationId": "get_postmortem_telemetry_v1_rag_postmortems_telemetry_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
