@@ -119,6 +119,8 @@ structured_table_extractor = StructuredTableExtractor()
 
 shadow_traffic_replayer = ShadowTrafficReplayer()
 
+runbook_recommender = RunbookRecommender()
+
 app = FastAPI(
     title="Production RAG Engine",
     description="Vector retrieval microservice with semantic reranking and context compression",
@@ -2067,4 +2069,29 @@ async def get_postmortem_telemetry():
     return {
         "status": "operational",
         "postmortems": postmortem_reporter.telemetry(),
+    }
+
+
+# --- Phase 66: Automated Runbook Recommender & Remediation Playbook Engine ---
+@app.post("/v1/rag/runbooks/recommend", tags=["Runbooks"])
+async def recommend_remediation_runbooks(payload: dict):
+    """Map Phase 65 postmortem & SLA breach incidents to prioritized remediation playbooks."""
+    incidents = payload.get("incidents", [])
+    if not isinstance(incidents, list) or not incidents:
+        raise HTTPException(
+            status_code=422, detail="incidents must be a non-empty list"
+        )
+    try:
+        result = runbook_recommender.recommend(incidents=incidents)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {"status": "completed", **result}
+
+
+@app.get("/v1/rag/runbooks/telemetry", tags=["Runbooks"])
+async def get_runbook_recommender_telemetry():
+    """Return Phase 66 runbook catalog size, recommendation counts, and breach totals."""
+    return {
+        "status": "operational",
+        "runbooks": runbook_recommender.stats(),
     }
