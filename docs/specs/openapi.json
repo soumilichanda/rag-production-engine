@@ -3254,6 +3254,68 @@
           }
         }
       }
+    },
+    "/v1/rag/runbooks/recommend": {
+      "post": {
+        "tags": [
+          "Runbooks"
+        ],
+        "summary": "Recommend Remediation Runbooks",
+        "description": "Map Phase 65 postmortem & SLA breach incidents to prioritized remediation playbooks.",
+        "operationId": "recommend_remediation_runbooks_v1_rag_runbooks_recommend_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/runbooks/telemetry": {
+      "get": {
+        "tags": [
+          "Runbooks"
+        ],
+        "summary": "Get Runbook Recommender Telemetry",
+        "description": "Return Phase 66 runbook catalog size, recommendation counts, and breach totals.",
+        "operationId": "get_runbook_recommender_telemetry_v1_rag_runbooks_telemetry_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
