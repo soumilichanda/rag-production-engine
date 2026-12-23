@@ -11,6 +11,7 @@ from app.core.citation_audit import ComplianceAuditLog, SemanticCitationGrounder
 from app.core.drift_monitor import EmbeddingDriftMonitor
 from app.core.model_router import CostAwareModelRouter
 from app.core.postmortem_reporter import PostmortemReporter
+from app.core.runbook_recommender import RunbookRecommender
 from app.core.safety_guardrails import OutputSafetyGuardrail
 from app.core.semantic_cache import SemanticCache
 from app.core.shadow_traffic_replayer import ShadowTrafficReplayer
