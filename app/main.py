@@ -11,6 +11,7 @@ from app.core.citation_audit import ComplianceAuditLog, SemanticCitationGrounder
 from app.core.drift_monitor import EmbeddingDriftMonitor
 from app.core.model_router import CostAwareModelRouter
 from app.core.postmortem_reporter import PostmortemReporter
+from app.core.remediation_executor import RemediationExecutor
 from app.core.runbook_recommender import RunbookRecommender
 from app.core.safety_guardrails import OutputSafetyGuardrail
 from app.core.semantic_cache import SemanticCache
@@ -121,6 +122,7 @@ structured_table_extractor = StructuredTableExtractor()
 shadow_traffic_replayer = ShadowTrafficReplayer()
 
 runbook_recommender = RunbookRecommender()
+remediation_executor = RemediationExecutor()
 
 app = FastAPI(
     title="Production RAG Engine",
@@ -2095,4 +2097,33 @@ async def get_runbook_recommender_telemetry():
     return {
         "status": "operational",
         "runbooks": runbook_recommender.stats(),
+    }
+
+
+# --- Phase 67: Remediation Execution Simulator & Approval Gate ---
+@app.post("/v1/rag/remediation/execute", tags=["Remediation"])
+async def execute_remediation_playbook(payload: dict):
+    """Simulate or gate execution of a Phase 66 remediation playbook."""
+    playbook = payload.get("playbook")
+    dry_run = bool(payload.get("dry_run", True))
+    approved = bool(payload.get("approved", False))
+    simulate_failure = bool(payload.get("simulate_failure", False))
+    try:
+        result = remediation_executor.execute(
+            playbook=playbook,
+            dry_run=dry_run,
+            approved=approved,
+            simulate_failure=simulate_failure,
+        )
+    except (TypeError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {"status": "completed", **result}
+
+
+@app.get("/v1/rag/remediation/telemetry", tags=["Remediation"])
+async def get_remediation_executor_telemetry():
+    """Return Phase 67 execution gate telemetry and recent history."""
+    return {
+        "status": "operational",
+        "remediation": remediation_executor.telemetry(),
     }
