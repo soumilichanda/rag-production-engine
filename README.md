@@ -529,3 +529,11 @@ Automated evaluation framework calculating claim-level lexical and semantic cita
 ### Phase 66: Automated Runbook Recommender & Remediation Playbook Engine
 - **Runbook Recommender (`app/core/runbook_recommender.py`):** Maps Phase 65 postmortem and SLA breach incidents (`service`, `metric`, `severity`, `sla_breached`) to prioritized remediation playbooks (`rb-latency-p95`, `rb-grounding-drift`, `rb-error-rate`, `rb-cache-exhaustion`, `rb-general-escalation`) with estimated MTTR windows and thread-safe telemetry.
 - **Gateway & Telemetry Routes (`app/main.py`):** Mounted `POST /v1/rag/runbooks/recommend` and `GET /v1/rag/runbooks/telemetry`.
+
+---
+
+## Phase 67: Remediation Execution Simulator & Approval Gate
+
+- **Executor (`app/core/remediation_executor.py`):** Implemented `RemediationExecutor` to consume Phase 66 remediation playbooks with dry-run simulation, approval gating for critical severity, simulated rollback on step failure, and thread-safe telemetry under an `RLock`.
+- **Gateway Endpoints (`app/main.py`):** Mounted `POST /v1/rag/remediation/execute` (with 422 validation on malformed playbooks) and `GET /v1/rag/remediation/telemetry`.
+- **Verification (`tests/test_remediation_executor.py`):** Async pytest suite verifying dry-run, approval gating, rollback behavior, telemetry counters, and input validation.

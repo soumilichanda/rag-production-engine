@@ -3316,6 +3316,68 @@
           }
         }
       }
+    },
+    "/v1/rag/remediation/execute": {
+      "post": {
+        "tags": [
+          "Remediation"
+        ],
+        "summary": "Execute Remediation Playbook",
+        "description": "Simulate or gate execution of a Phase 66 remediation playbook.",
+        "operationId": "execute_remediation_playbook_v1_rag_remediation_execute_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/remediation/telemetry": {
+      "get": {
+        "tags": [
+          "Remediation"
+        ],
+        "summary": "Get Remediation Executor Telemetry",
+        "description": "Return Phase 67 execution gate telemetry and recent history.",
+        "operationId": "get_remediation_executor_telemetry_v1_rag_remediation_telemetry_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
