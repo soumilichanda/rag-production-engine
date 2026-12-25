@@ -537,3 +537,7 @@ Automated evaluation framework calculating claim-level lexical and semantic cita
 - **Executor (`app/core/remediation_executor.py`):** Implemented `RemediationExecutor` to consume Phase 66 remediation playbooks with dry-run simulation, approval gating for critical severity, simulated rollback on step failure, and thread-safe telemetry under an `RLock`.
 - **Gateway Endpoints (`app/main.py`):** Mounted `POST /v1/rag/remediation/execute` (with 422 validation on malformed playbooks) and `GET /v1/rag/remediation/telemetry`.
 - **Verification (`tests/test_remediation_executor.py`):** Async pytest suite verifying dry-run, approval gating, rollback behavior, telemetry counters, and input validation.
+
+### Phase 68: Automated Remediation Audit Log & Policy Compliance Exporter
+- **Audit Log (`app/core/remediation_audit_log.py`):** Immutable SHA-256 hash-chained log consuming Phase 67 remediation execution records with integrity verification (`verify_chain()`), `service`/`status` filtering, and JSON/CSV compliance exports.
+- **Gateway & Export Routes (`app/main.py`):** Mounted `POST /v1/rag/remediation/audit/record`, `GET /v1/rag/remediation/audit`, and `POST /v1/rag/remediation/audit/export`.
