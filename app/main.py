@@ -11,6 +11,7 @@ from app.core.citation_audit import ComplianceAuditLog, SemanticCitationGrounder
 from app.core.drift_monitor import EmbeddingDriftMonitor
 from app.core.model_router import CostAwareModelRouter
 from app.core.postmortem_reporter import PostmortemReporter
+from app.core.remediation_audit_log import RemediationAuditLog
 from app.core.remediation_executor import RemediationExecutor
 from app.core.runbook_recommender import RunbookRecommender
 from app.core.safety_guardrails import OutputSafetyGuardrail
@@ -123,6 +124,7 @@ shadow_traffic_replayer = ShadowTrafficReplayer()
 
 runbook_recommender = RunbookRecommender()
 remediation_executor = RemediationExecutor()
+remediation_audit_log = RemediationAuditLog()
 
 app = FastAPI(
     title="Production RAG Engine",
@@ -2127,3 +2129,46 @@ async def get_remediation_executor_telemetry():
         "status": "operational",
         "remediation": remediation_executor.telemetry(),
     }
+
+
+# --- Phase 68: Automated Remediation Audit Log & Policy Compliance Exporter ---
+@app.post("/v1/rag/remediation/audit/record", tags=["RemediationAudit"])
+async def record_remediation_audit_entry(payload: dict):
+    """Append a Phase 67 execution record to the immutable SHA-256 audit log."""
+    try:
+        entry = remediation_audit_log.record(payload)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {"status": "recorded", "entry": entry}
+
+
+@app.get("/v1/rag/remediation/audit", tags=["RemediationAudit"])
+async def list_remediation_audit_entries(
+    service: str | None = None,
+    status: str | None = None,
+    limit: int = 50,
+):
+    """Return filtered SHA-256 hash-chained remediation audit entries."""
+    try:
+        entries = remediation_audit_log.list_entries(
+            service=service, status=status, limit=limit
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {
+        "count": len(entries),
+        "chain_valid": remediation_audit_log.verify_chain(),
+        "entries": entries,
+    }
+
+
+@app.post("/v1/rag/remediation/audit/export", tags=["RemediationAudit"])
+async def export_remediation_audit_log(payload: dict):
+    """Export compliance-ready remediation audit log as JSON or CSV."""
+    fmt = str(payload.get("format", "json"))
+    service = payload.get("service")
+    try:
+        exported = remediation_audit_log.export(fmt=fmt, service=service)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {"status": "exported", **exported}
