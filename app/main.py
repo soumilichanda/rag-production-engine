@@ -8,6 +8,7 @@ from fastapi.responses import JSONResponse, PlainTextResponse
 from app.core.canary_rollout_controller import CanaryRolloutController
 from app.core.canary_shadow import CanaryShadowTester
 from app.core.citation_audit import ComplianceAuditLog, SemanticCitationGrounder
+from app.core.compliance_attestation import ComplianceAttestationService
 from app.core.drift_monitor import EmbeddingDriftMonitor
 from app.core.model_router import CostAwareModelRouter
 from app.core.postmortem_reporter import PostmortemReporter
@@ -132,6 +133,8 @@ app = FastAPI(
     version="1.3.0",
 )
 semantic_cache = SemanticCache()
+
+compliance_attestation_service = ComplianceAttestationService()
 
 
 DIMENSION = 384
@@ -2172,3 +2175,61 @@ async def export_remediation_audit_log(payload: dict):
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     return {"status": "exported", **exported}
+
+
+### --- Phase 69: Signed Compliance Attestation & Bundle Verification ---
+@app.post("/v1/rag/compliance/attest", tags=["ComplianceAttestation"])
+async def attest_compliance_bundle(payload: dict):
+    """Sign a remediation audit bundle with HMAC-SHA256."""
+    records = payload.get("records")
+    if not isinstance(records, list) or not records:
+        raise HTTPException(status_code=422, detail="records must be a non-empty list")
+    try:
+        attestation = compliance_attestation_service.attest_bundle(
+            records=records,
+            bundle_id=payload.get("bundle_id"),
+            issuer=payload.get("issuer", "rag-production-engine"),
+            policy_version=payload.get("policy_version", "1.0"),
+        )
+    except (TypeError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {"status": "attested", "attestation": attestation}
+
+
+@app.post("/v1/rag/compliance/verify", tags=["ComplianceAttestation"])
+async def verify_compliance_bundle(payload: dict):
+    """Verify an audit bundle's HMAC-SHA256 signature and payload integrity."""
+    records = payload.get("records")
+    bundle_id = payload.get("bundle_id")
+    signature = payload.get("signature_hmac_sha256")
+    if not isinstance(records, list) or not bundle_id or not signature:
+        raise HTTPException(
+            status_code=422,
+            detail="records (list), bundle_id, and signature_hmac_sha256 are required",
+        )
+    try:
+        verification = compliance_attestation_service.verify_bundle(
+            records=records,
+            bundle_id=bundle_id,
+            signature_hmac_sha256=signature,
+            issuer=payload.get("issuer", "rag-production-engine"),
+            policy_version=payload.get("policy_version", "1.0"),
+        )
+    except (TypeError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {
+        "status": "verified" if verification["valid"] else "invalid",
+        **verification,
+    }
+
+
+@app.get("/v1/rag/compliance/attestations", tags=["ComplianceAttestation"])
+async def list_compliance_attestations(limit: int = 50):
+    """List recorded compliance attestations and aggregate summary metrics."""
+    items = compliance_attestation_service.list_attestations(limit=limit)
+    return {
+        "status": "operational",
+        "count": len(items),
+        "summary": compliance_attestation_service.summary(),
+        "attestations": items,
+    }
