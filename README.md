@@ -541,3 +541,10 @@ Automated evaluation framework calculating claim-level lexical and semantic cita
 ### Phase 68: Automated Remediation Audit Log & Policy Compliance Exporter
 - **Audit Log (`app/core/remediation_audit_log.py`):** Immutable SHA-256 hash-chained log consuming Phase 67 remediation execution records with integrity verification (`verify_chain()`), `service`/`status` filtering, and JSON/CSV compliance exports.
 - **Gateway & Export Routes (`app/main.py`):** Mounted `POST /v1/rag/remediation/audit/record`, `GET /v1/rag/remediation/audit`, and `POST /v1/rag/remediation/audit/export`.
+
+---
+
+## 🔐 Phase 69: Signed Compliance Attestation & Bundle Verification
+
+- **Attestation Service (`app/core/compliance_attestation.py`):** Signs exported Phase 68 remediation audit bundles with **HMAC-SHA256** over canonical JSON digests under a thread-safe `RLock`, and verifies bundles using constant-time `hmac.compare_digest` for tamper detection.
+- **Gateway & Telemetry Routes (`app/main.py`):** Mounted `POST /v1/rag/compliance/attest`, `POST /v1/rag/compliance/verify`, and `GET /v1/rag/compliance/attestations`.

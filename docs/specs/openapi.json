@@ -3536,6 +3536,132 @@
           }
         }
       }
+    },
+    "/v1/rag/compliance/attest": {
+      "post": {
+        "tags": [
+          "ComplianceAttestation"
+        ],
+        "summary": "Attest Compliance Bundle",
+        "description": "Sign a remediation audit bundle with HMAC-SHA256.",
+        "operationId": "attest_compliance_bundle_v1_rag_compliance_attest_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/compliance/verify": {
+      "post": {
+        "tags": [
+          "ComplianceAttestation"
+        ],
+        "summary": "Verify Compliance Bundle",
+        "description": "Verify an audit bundle's HMAC-SHA256 signature and payload integrity.",
+        "operationId": "verify_compliance_bundle_v1_rag_compliance_verify_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/compliance/attestations": {
+      "get": {
+        "tags": [
+          "ComplianceAttestation"
+        ],
+        "summary": "List Compliance Attestations",
+        "description": "List recorded compliance attestations and aggregate summary metrics.",
+        "operationId": "list_compliance_attestations_v1_rag_compliance_attestations_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
