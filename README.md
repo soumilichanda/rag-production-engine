@@ -548,3 +548,7 @@ Automated evaluation framework calculating claim-level lexical and semantic cita
 
 - **Attestation Service (`app/core/compliance_attestation.py`):** Signs exported Phase 68 remediation audit bundles with **HMAC-SHA256** over canonical JSON digests under a thread-safe `RLock`, and verifies bundles using constant-time `hmac.compare_digest` for tamper detection.
 - **Gateway & Telemetry Routes (`app/main.py`):** Mounted `POST /v1/rag/compliance/attest`, `POST /v1/rag/compliance/verify`, and `GET /v1/rag/compliance/attestations`.
+
+### Phase 70: Key Rotation & Multi-Key Attestation Verification
+- **Key Rotation Registry (`app/core/key_rotation.py`):** Thread-safe `MultiKeyAttestationRegistry` supporting active HMAC-SHA256 signing, zero-downtime key rotation with configurable grace periods, constant-time `hmac.compare_digest` verification, and explicit key revocation.
+- **Gateway Endpoints (`app/main.py`):** Wired `GET /v1/rag/compliance/keys`, `POST /v1/rag/compliance/keys/rotate`, `POST /v1/rag/compliance/keys/revoke`, and `POST /v1/rag/compliance/verify-rotated`.

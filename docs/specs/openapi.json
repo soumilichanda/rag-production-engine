@@ -3662,6 +3662,152 @@
           }
         }
       }
+    },
+    "/v1/rag/compliance/keys": {
+      "get": {
+        "tags": [
+          "Compliance"
+        ],
+        "summary": "List Compliance Keys",
+        "description": "Return sanitized metadata for active, grace-period, and revoked signing keys.",
+        "operationId": "list_compliance_keys_v1_rag_compliance_keys_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/compliance/keys/rotate": {
+      "post": {
+        "tags": [
+          "Compliance"
+        ],
+        "summary": "Rotate Compliance Key",
+        "description": "Rotate the active compliance signing key with a configurable grace period.",
+        "operationId": "rotate_compliance_key_v1_rag_compliance_keys_rotate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/compliance/keys/revoke": {
+      "post": {
+        "tags": [
+          "Compliance"
+        ],
+        "summary": "Revoke Compliance Key",
+        "description": "Revoke a non-active compliance signing key.",
+        "operationId": "revoke_compliance_key_v1_rag_compliance_keys_revoke_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/compliance/verify-rotated": {
+      "post": {
+        "tags": [
+          "Compliance"
+        ],
+        "summary": "Verify Rotated Attestation",
+        "description": "Verify an attestation payload signature across active and unexpired grace-period keys.",
+        "operationId": "verify_rotated_attestation_v1_rag_compliance_verify_rotated_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
