@@ -10,6 +10,7 @@ from app.core.canary_shadow import CanaryShadowTester
 from app.core.citation_audit import ComplianceAuditLog, SemanticCitationGrounder
 from app.core.compliance_attestation import ComplianceAttestationService
 from app.core.drift_monitor import EmbeddingDriftMonitor
+from app.core.key_rotation import MultiKeyAttestationRegistry
 from app.core.model_router import CostAwareModelRouter
 from app.core.postmortem_reporter import PostmortemReporter
 from app.core.remediation_audit_log import RemediationAuditLog
@@ -126,6 +127,9 @@ shadow_traffic_replayer = ShadowTrafficReplayer()
 runbook_recommender = RunbookRecommender()
 remediation_executor = RemediationExecutor()
 remediation_audit_log = RemediationAuditLog()
+
+
+key_rotation_registry = MultiKeyAttestationRegistry()
 
 app = FastAPI(
     title="Production RAG Engine",
@@ -2233,3 +2237,53 @@ async def list_compliance_attestations(limit: int = 50):
         "summary": compliance_attestation_service.summary(),
         "attestations": items,
     }
+
+
+### --- Phase 70: Key Rotation & Multi-Key Attestation Verification ---
+@app.get("/v1/rag/compliance/keys", tags=["Compliance"])
+async def list_compliance_keys():
+    """Return sanitized metadata for active, grace-period, and revoked signing keys."""
+    keys = key_rotation_registry.list_keys()
+    return {"count": len(keys), "keys": keys}
+
+
+@app.post("/v1/rag/compliance/keys/rotate", tags=["Compliance"])
+async def rotate_compliance_key(payload: dict):
+    """Rotate the active compliance signing key with a configurable grace period."""
+    new_key_id = payload.get("new_key_id")
+    grace_window_seconds = float(payload.get("grace_window_seconds", 3600.0))
+    try:
+        result = key_rotation_registry.rotate_key(
+            new_key_id=new_key_id,
+            grace_window_seconds=grace_window_seconds,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return result
+
+
+@app.post("/v1/rag/compliance/keys/revoke", tags=["Compliance"])
+async def revoke_compliance_key(payload: dict):
+    """Revoke a non-active compliance signing key."""
+    key_id = payload.get("key_id")
+    if not key_id:
+        raise HTTPException(status_code=422, detail="key_id is required")
+    try:
+        return key_rotation_registry.revoke_key(key_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/v1/rag/compliance/verify-rotated", tags=["Compliance"])
+async def verify_rotated_attestation(payload: dict):
+    """Verify an attestation payload signature across active and unexpired grace-period keys."""
+    bundle = payload.get("bundle")
+    signature = payload.get("signature")
+    key_id = payload.get("key_id")
+    if not isinstance(bundle, dict) or not signature:
+        raise HTTPException(
+            status_code=422, detail="bundle (dict) and signature (str) are required"
+        )
+    return key_rotation_registry.verify(bundle, signature, key_id=key_id)
