@@ -2287,3 +2287,56 @@ async def verify_rotated_attestation(payload: dict):
             status_code=422, detail="bundle (dict) and signature (str) are required"
         )
     return key_rotation_registry.verify(bundle, signature, key_id=key_id)
+
+
+### --- Phase 71: Compliance Key Expiration Policies & Automated Rotation Scheduler ---
+from pydantic import BaseModel, Field
+
+from app.core.key_rotation_scheduler import KeyRotationScheduler
+
+key_rotation_scheduler = KeyRotationScheduler()
+
+
+class KeyPolicyUpdateRequest(BaseModel):
+    max_age_seconds: float = Field(..., gt=0)
+    grace_window_seconds: float = Field(default=3600.0, ge=0)
+    auto_rotate: bool = True
+
+
+class KeySweepRequest(BaseModel):
+    active_key_id: str = Field(..., min_length=1)
+    key_created_at: float
+    now: float | None = None
+
+
+@app.post("/v1/rag/compliance/keys/policy", tags=["Compliance"])
+async def update_key_rotation_policy(payload: KeyPolicyUpdateRequest):
+    """Update the compliance key expiration and auto-rotation policy."""
+    return {
+        "status": "updated",
+        "policy": key_rotation_scheduler.set_policy(
+            max_age_seconds=payload.max_age_seconds,
+            grace_window_seconds=payload.grace_window_seconds,
+            auto_rotate=payload.auto_rotate,
+        ),
+    }
+
+
+@app.post("/v1/rag/compliance/keys/sweep", tags=["Compliance"])
+async def run_key_rotation_sweep(payload: KeySweepRequest):
+    """Evaluate active key age against policy and trigger rotation or grace warning."""
+    result = key_rotation_scheduler.run_sweep(
+        active_key_id=payload.active_key_id,
+        key_created_at=payload.key_created_at,
+        now=payload.now,
+    )
+    return {"status": "completed", "sweep": result}
+
+
+@app.get("/v1/rag/compliance/keys/schedule", tags=["Compliance"])
+async def get_key_rotation_schedule(limit: int = 25):
+    """Return active rotation policy, action counts, and recent sweep history."""
+    return {
+        "status": "operational",
+        "schedule": key_rotation_scheduler.get_schedule_telemetry(limit=limit),
+    }
