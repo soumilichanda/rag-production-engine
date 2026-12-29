@@ -3808,6 +3808,128 @@
           }
         }
       }
+    },
+    "/v1/rag/compliance/keys/policy": {
+      "post": {
+        "tags": [
+          "Compliance"
+        ],
+        "summary": "Update Key Rotation Policy",
+        "description": "Update the compliance key expiration and auto-rotation policy.",
+        "operationId": "update_key_rotation_policy_v1_rag_compliance_keys_policy_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KeyPolicyUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/compliance/keys/sweep": {
+      "post": {
+        "tags": [
+          "Compliance"
+        ],
+        "summary": "Run Key Rotation Sweep",
+        "description": "Evaluate active key age against policy and trigger rotation or grace warning.",
+        "operationId": "run_key_rotation_sweep_v1_rag_compliance_keys_sweep_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KeySweepRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/compliance/keys/schedule": {
+      "get": {
+        "tags": [
+          "Compliance"
+        ],
+        "summary": "Get Key Rotation Schedule",
+        "description": "Return active rotation policy, action counts, and recent sweep history.",
+        "operationId": "get_key_rotation_schedule_v1_rag_compliance_keys_schedule_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 25,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4157,6 +4279,61 @@
           "ingested_count"
         ],
         "title": "IngestionResponse"
+      },
+      "KeyPolicyUpdateRequest": {
+        "properties": {
+          "max_age_seconds": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Max Age Seconds"
+          },
+          "grace_window_seconds": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Grace Window Seconds",
+            "default": 3600.0
+          },
+          "auto_rotate": {
+            "type": "boolean",
+            "title": "Auto Rotate",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "max_age_seconds"
+        ],
+        "title": "KeyPolicyUpdateRequest"
+      },
+      "KeySweepRequest": {
+        "properties": {
+          "active_key_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Active Key Id"
+          },
+          "key_created_at": {
+            "type": "number",
+            "title": "Key Created At"
+          },
+          "now": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Now"
+          }
+        },
+        "type": "object",
+        "required": [
+          "active_key_id",
+          "key_created_at"
+        ],
+        "title": "KeySweepRequest"
       },
       "PromptAssemblyRequest": {
         "properties": {

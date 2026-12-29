@@ -552,3 +552,7 @@ Automated evaluation framework calculating claim-level lexical and semantic cita
 ### Phase 70: Key Rotation & Multi-Key Attestation Verification
 - **Key Rotation Registry (`app/core/key_rotation.py`):** Thread-safe `MultiKeyAttestationRegistry` supporting active HMAC-SHA256 signing, zero-downtime key rotation with configurable grace periods, constant-time `hmac.compare_digest` verification, and explicit key revocation.
 - **Gateway Endpoints (`app/main.py`):** Wired `GET /v1/rag/compliance/keys`, `POST /v1/rag/compliance/keys/rotate`, `POST /v1/rag/compliance/keys/revoke`, and `POST /v1/rag/compliance/verify-rotated`.
+
+### Phase 71: Compliance Key Expiration Policies & Automated Rotation Scheduler
+- **Scheduler (`app/core/key_rotation_scheduler.py`):** `KeyRotationScheduler` evaluates active compliance key age against configurable `max_age_seconds` and `grace_window_seconds` policies under a thread-safe `RLock`, triggering grace-window warnings, automatic rotations, or expiry flags.
+- **Gateway & Telemetry Routes (`app/main.py`):** Mounted `POST /v1/rag/compliance/keys/policy`, `POST /v1/rag/compliance/keys/sweep`, and `GET /v1/rag/compliance/keys/schedule`.
