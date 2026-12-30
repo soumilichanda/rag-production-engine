@@ -556,3 +556,7 @@ Automated evaluation framework calculating claim-level lexical and semantic cita
 ### Phase 71: Compliance Key Expiration Policies & Automated Rotation Scheduler
 - **Scheduler (`app/core/key_rotation_scheduler.py`):** `KeyRotationScheduler` evaluates active compliance key age against configurable `max_age_seconds` and `grace_window_seconds` policies under a thread-safe `RLock`, triggering grace-window warnings, automatic rotations, or expiry flags.
 - **Gateway & Telemetry Routes (`app/main.py`):** Mounted `POST /v1/rag/compliance/keys/policy`, `POST /v1/rag/compliance/keys/sweep`, and `GET /v1/rag/compliance/keys/schedule`.
+
+### Phase 72: Compliance Key Alert Dispatcher & Webhook Notifications
+- **Alert Dispatcher (`app/core/key_alert_dispatcher.py`):** Thread-safe `KeyAlertDispatcher` supporting webhook subscriptions for `grace_window`, `rotated`, and `expired` compliance key events with cooldown-based deduplication and delivery telemetry.
+- **Gateway & Telemetry Routes (`app/main.py`):** Mounted `POST /v1/rag/compliance/alerts/register`, `POST /v1/rag/compliance/alerts/dispatch`, and `GET /v1/rag/compliance/alerts/telemetry`.

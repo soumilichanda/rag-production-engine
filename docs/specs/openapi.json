@@ -3930,6 +3930,110 @@
           }
         }
       }
+    },
+    "/v1/rag/compliance/alerts/register": {
+      "post": {
+        "tags": [
+          "ComplianceAlerts"
+        ],
+        "summary": "Register Compliance Key Webhook",
+        "description": "Register a webhook endpoint for compliance key lifecycle alerts.",
+        "operationId": "register_compliance_key_webhook_v1_rag_compliance_alerts_register_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/compliance/alerts/dispatch": {
+      "post": {
+        "tags": [
+          "ComplianceAlerts"
+        ],
+        "summary": "Dispatch Compliance Key Alert",
+        "description": "Dispatch a compliance key lifecycle alert to matching webhooks with cooldown deduplication.",
+        "operationId": "dispatch_compliance_key_alert_v1_rag_compliance_alerts_dispatch_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rag/compliance/alerts/telemetry": {
+      "get": {
+        "tags": [
+          "ComplianceAlerts"
+        ],
+        "summary": "Get Compliance Key Alert Telemetry",
+        "description": "Return webhook registration counts, dispatch totals, and deduplication metrics.",
+        "operationId": "get_compliance_key_alert_telemetry_v1_rag_compliance_alerts_telemetry_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
