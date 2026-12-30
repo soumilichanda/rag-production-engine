@@ -10,6 +10,7 @@ from app.core.canary_shadow import CanaryShadowTester
 from app.core.citation_audit import ComplianceAuditLog, SemanticCitationGrounder
 from app.core.compliance_attestation import ComplianceAttestationService
 from app.core.drift_monitor import EmbeddingDriftMonitor
+from app.core.key_alert_dispatcher import KeyAlertDispatcher
 from app.core.key_rotation import MultiKeyAttestationRegistry
 from app.core.model_router import CostAwareModelRouter
 from app.core.postmortem_reporter import PostmortemReporter
@@ -137,6 +138,8 @@ app = FastAPI(
     version="1.3.0",
 )
 semantic_cache = SemanticCache()
+
+key_alert_dispatcher = KeyAlertDispatcher()
 
 compliance_attestation_service = ComplianceAttestationService()
 
@@ -2339,4 +2342,50 @@ async def get_key_rotation_schedule(limit: int = 25):
     return {
         "status": "operational",
         "schedule": key_rotation_scheduler.get_schedule_telemetry(limit=limit),
+    }
+
+
+### --- Phase 72: Compliance Key Alert Dispatcher & Webhook Notifications ---
+@app.post("/v1/rag/compliance/alerts/register", tags=["ComplianceAlerts"])
+async def register_compliance_key_webhook(payload: dict):
+    """Register a webhook endpoint for compliance key lifecycle alerts."""
+    url = str(payload.get("url", "")).strip()
+    events = payload.get("events")
+    webhook_id = payload.get("webhook_id")
+    try:
+        webhook = key_alert_dispatcher.register_webhook(
+            url=url,
+            events=events if isinstance(events, list) else None,
+            webhook_id=str(webhook_id) if webhook_id else None,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {"status": "registered", "webhook": webhook}
+
+
+@app.post("/v1/rag/compliance/alerts/dispatch", tags=["ComplianceAlerts"])
+async def dispatch_compliance_key_alert(payload: dict):
+    """Dispatch a compliance key lifecycle alert to matching webhooks with cooldown deduplication."""
+    key_id = str(payload.get("key_id", "")).strip()
+    event_type = str(payload.get("event_type", "")).strip()
+    severity = str(payload.get("severity", "warning")).strip()
+    details = payload.get("details")
+    try:
+        result = key_alert_dispatcher.dispatch_alert(
+            key_id=key_id,
+            event_type=event_type,
+            severity=severity,
+            details=details if isinstance(details, dict) else None,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {"status": "processed", **result}
+
+
+@app.get("/v1/rag/compliance/alerts/telemetry", tags=["ComplianceAlerts"])
+async def get_compliance_key_alert_telemetry():
+    """Return webhook registration counts, dispatch totals, and deduplication metrics."""
+    return {
+        "status": "operational",
+        "alerts": key_alert_dispatcher.telemetry(),
     }
